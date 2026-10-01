@@ -435,7 +435,7 @@ const SessionsTabPage = () => {
         draggedTabObj.pinned = false
         let lastGroupTabIndex = -1
         for (let i = tabs.length - 1; i >= 0; i--) {
-          if (tabs[i].groupId === targetGroupId) {
+          if (Number(tabs[i].groupId) === Number(targetGroupId)) {
             lastGroupTabIndex = i
             break
           }
@@ -473,7 +473,9 @@ const SessionsTabPage = () => {
             }
           }
 
-          await chrome.tabs.move(draggedTabObj.id, { index: insertIndex })
+          if (target.targetTabId !== undefined || targetGroupId <= 0) {
+            await chrome.tabs.move(draggedTabObj.id, { index: insertIndex })
+          }
         }
         await actions.session.refreshGroups()
       } catch (err) {
@@ -510,11 +512,12 @@ const SessionsTabPage = () => {
   const handleTabDrop = async (e: React.DragEvent<HTMLDivElement>, targetTab: Tab) => {
     e.preventDefault()
     e.stopPropagation()
-    const dragged = draggedTab
+    const rawId = e.dataTransfer.getData("text/plain")
+    const tabId = draggedTab?.id ?? (rawId ? parseInt(rawId, 10) : null)
     resetDragState()
-    if (!dragged || dragged.id === targetTab.id) return
+    if (!tabId || tabId === targetTab.id) return
 
-    await handleReorderAndMoveTab(dragged.id, { targetTabId: targetTab.id })
+    await handleReorderAndMoveTab(tabId, { targetTabId: targetTab.id })
   }
 
   const handleGroupDragOver = (e: React.DragEvent<HTMLDivElement>, groupId: number) => {
@@ -527,6 +530,9 @@ const SessionsTabPage = () => {
   }
 
   const handleGroupDragLeave = (e: React.DragEvent<HTMLDivElement>, groupId: number) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node)) {
+      return
+    }
     if (dragOverGroupId === groupId) {
       setDragOverGroupId(null)
     }
@@ -535,11 +541,12 @@ const SessionsTabPage = () => {
   const handleGroupDrop = async (e: React.DragEvent<HTMLDivElement>, groupId: number) => {
     e.preventDefault()
     e.stopPropagation()
-    const dragged = draggedTab
+    const rawId = e.dataTransfer.getData("text/plain")
+    const tabId = draggedTab?.id ?? (rawId ? parseInt(rawId, 10) : null)
     resetDragState()
-    if (!dragged) return
+    if (!tabId) return
 
-    await handleReorderAndMoveTab(dragged.id, { targetGroupId: groupId })
+    await handleReorderAndMoveTab(tabId, { targetGroupId: groupId })
   }
 
   const handleUngroupedDragOver = (e: React.DragEvent<HTMLDivElement>) => {
@@ -551,18 +558,22 @@ const SessionsTabPage = () => {
     }
   }
 
-  const handleUngroupedDragLeave = () => {
+  const handleUngroupedDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node)) {
+      return
+    }
     setDragOverUngrouped(false)
   }
 
   const handleUngroupedDrop = async (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault()
     e.stopPropagation()
-    const dragged = draggedTab
+    const rawId = e.dataTransfer.getData("text/plain")
+    const tabId = draggedTab?.id ?? (rawId ? parseInt(rawId, 10) : null)
     resetDragState()
-    if (!dragged) return
+    if (!tabId) return
 
-    await handleReorderAndMoveTab(dragged.id, { targetGroupId: -1 })
+    await handleReorderAndMoveTab(tabId, { targetGroupId: -1 })
   }
 
   return (
@@ -634,16 +645,22 @@ const SessionsTabPage = () => {
                     {/* Render Tab Groups */}
                     {groupedData.groups.map(({ group, tabs }) => {
                       const isCollapsed = collapsedGroupIds.includes(group.id)
+                      const isGroupDragOver = dragOverGroupId === group.id
                       return (
-                        <div className="tab-group-container" key={group.id}>
+                        <div
+                          className={`tab-group-container ${
+                            isGroupDragOver ? "drag-over" : ""
+                          }`}
+                          key={group.id}
+                          onDragOver={(e) => handleGroupDragOver(e, group.id)}
+                          onDragLeave={(e) => handleGroupDragLeave(e, group.id)}
+                          onDrop={(e) => handleGroupDrop(e, group.id)}
+                        >
                           <div
                             className={`group-header ${
-                              dragOverGroupId === group.id ? "drag-over" : ""
+                              isGroupDragOver ? "drag-over" : ""
                             }`}
                             onClick={() => toggleGroupCollapse(group.id)}
-                            onDragOver={(e) => handleGroupDragOver(e, group.id)}
-                            onDragLeave={(e) => handleGroupDragLeave(e, group.id)}
-                            onDrop={(e) => handleGroupDrop(e, group.id)}
                             style={{
                               borderLeftColor: group.color || "var(--primary-color)"
                             }}

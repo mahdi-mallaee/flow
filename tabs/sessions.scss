@@ -145,6 +145,13 @@ button {
         border: 1px solid var(--outline-color);
         border-radius: 10px;
         padding: 12px 14px;
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+
+        &.drag-over {
+          border-color: var(--primary-color);
+          background-color: var(--background-select-color);
+          box-shadow: 0 0 0 2px var(--primary-color);
+        }
 
         .group-header {
           display: flex;
@@ -157,14 +164,16 @@ button {
           border-radius: 4px;
           transition: background-color 0.12s ease;
 
+          * {
+            pointer-events: none;
+          }
+
           &:hover {
             background-color: var(--background-hover-color);
           }
 
           &.drag-over {
             background-color: var(--background-select-color);
-            outline: 2px dashed var(--primary-color);
-            outline-offset: -2px;
           }
 
           .collapse-arrow {
