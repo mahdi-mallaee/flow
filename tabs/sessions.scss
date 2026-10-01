@@ -156,24 +156,36 @@ button {
         .group-header {
           display: flex;
           align-items: center;
+          justify-content: space-between;
           gap: 10px;
           cursor: pointer;
           user-select: none;
-          padding: 4px 6px;
+          padding: 4px 8px;
           border-left: 4px solid var(--primary-color);
           border-radius: 4px;
           transition: background-color 0.12s ease;
 
-          * {
-            pointer-events: none;
-          }
-
           &:hover {
             background-color: var(--background-hover-color);
+
+            .group-header-actions {
+              opacity: 1;
+            }
           }
 
           &.drag-over {
             background-color: var(--background-select-color);
+          }
+
+          .group-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+
+            * {
+              pointer-events: none;
+            }
           }
 
           .collapse-arrow {
@@ -198,6 +210,33 @@ button {
           .group-count {
             font-size: 12px;
             color: var(--on-background-variant-color);
+          }
+
+          .group-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.7;
+            transition: opacity 0.15s ease;
+
+            .group-action-btn {
+              background: none;
+              border: none;
+              cursor: pointer;
+              padding: 4px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              border-radius: 4px;
+              color: var(--on-background-variant-color);
+              font-size: 16px;
+              transition: all 0.12s ease;
+
+              &:hover {
+                background-color: var(--icon-button-hover);
+                color: var(--on-background-color);
+              }
+            }
           }
         }
       }

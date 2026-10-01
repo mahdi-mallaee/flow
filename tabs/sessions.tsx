@@ -4,6 +4,7 @@ import {
   MdArrowBack,
   MdChevronRight,
   MdClose,
+  MdEdit,
   MdExpandMore,
   MdLayersClear,
   MdOutlineDelete,
@@ -20,6 +21,7 @@ import {
 import browser from "webextension-polyfill"
 import actions from "~actions"
 import BatchActionBar from "~components/BatchActionBar"
+import GroupModal from "~components/GroupModal"
 import Logo from "~components/Logo"
 import Sidebar from "~components/Sidebar"
 import TabCard from "~components/TabCard"
@@ -56,6 +58,17 @@ const SessionsTabPage = () => {
   const [dragOverTabId, setDragOverTabId] = useState<number | null>(null)
   const [dragOverGroupId, setDragOverGroupId] = useState<number | null>(null)
   const [dragOverUngrouped, setDragOverUngrouped] = useState<boolean>(false)
+  const [groupModalState, setGroupModalState] = useState<{
+    isOpen: boolean
+    mode: "create" | "edit"
+    group?: TabGroup | null
+    tabIdsToGroup?: number[]
+  }>({
+    isOpen: false,
+    mode: "create",
+    group: null,
+    tabIdsToGroup: []
+  })
 
   // Derive active session reactively
   const selectedSession = useMemo(() => {
@@ -187,6 +200,217 @@ const SessionsTabPage = () => {
         : "Session unfrozen",
       type: "info"
     })
+  }
+
+  // --- Group Management Handlers ---
+  const handleOpenCreateGroup = (tabIds?: number[]) => {
+    const ids = tabIds && tabIds.length > 0 ? tabIds : selectedTabIds
+    setGroupModalState({
+      isOpen: true,
+      mode: "create",
+      group: null,
+      tabIdsToGroup: ids
+    })
+  }
+
+  const handleOpenEditGroup = (group: TabGroup) => {
+    setGroupModalState({
+      isOpen: true,
+      mode: "edit",
+      group,
+      tabIdsToGroup: []
+    })
+  }
+
+  const handleSaveGroup = async ({
+    title,
+    color
+  }: {
+    title: string
+    color: chrome.tabGroups.Color
+  }) => {
+    if (!selectedSession) return
+
+    if (groupModalState.mode === "create") {
+      const tabIds = groupModalState.tabIdsToGroup || []
+      const currentGroups = selectedSession.groups || []
+
+      if (
+        selectedSession.isOpen &&
+        actions.window.checkId(selectedSession.windowId) &&
+        chrome.tabGroups &&
+        chrome.tabs.group
+      ) {
+        try {
+          if (tabIds.length > 0) {
+            const newGroupId = (await chrome.tabs.group({
+              tabIds: tabIds as [number, ...number[]],
+              createProperties: { windowId: selectedSession.windowId }
+            })) as number
+
+            await chrome.tabGroups.update(newGroupId, {
+              title: title || "New Group",
+              color
+            })
+            await actions.session.refreshGroups()
+            await actions.session.refreshTabs()
+          } else {
+            const newGroupId = Date.now()
+            const newGroup: TabGroup = {
+              id: newGroupId,
+              title: title || "New Group",
+              color,
+              collapsed: false
+            }
+            await store.sessions.basicUpdate(selectedSession.id, {
+              groups: [...currentGroups, newGroup]
+            })
+          }
+          showAlert({ text: "Tab group created", type: "info" })
+        } catch (err) {
+          showAlert({ text: "Failed to create group in window", type: "error" })
+        }
+      } else {
+        const newGroupId = Date.now()
+        const newGroup: TabGroup = {
+          id: newGroupId,
+          title: title || "New Group",
+          color,
+          collapsed: false
+        }
+
+        let updatedTabs = [...(selectedSession.tabs || [])]
+        if (tabIds.length > 0) {
+          updatedTabs = updatedTabs.map((t) =>
+            tabIds.includes(t.id)
+              ? { ...t, groupId: newGroupId, pinned: false }
+              : t
+          )
+          await store.sessions.setTabs(selectedSession.id, updatedTabs)
+        }
+
+        await store.sessions.basicUpdate(selectedSession.id, {
+          groups: [...currentGroups, newGroup]
+        })
+        showAlert({ text: "Tab group created", type: "info" })
+      }
+
+      setSelectedTabIds([])
+      setIsSelectMode(false)
+    } else if (groupModalState.mode === "edit" && groupModalState.group) {
+      const targetGroup = groupModalState.group
+      const currentGroups = selectedSession.groups || []
+      const updatedGroups = currentGroups.map((g) =>
+        Number(g.id) === Number(targetGroup.id)
+          ? { ...g, title: title || "Unnamed Group", color }
+          : g
+      )
+
+      await store.sessions.basicUpdate(selectedSession.id, {
+        groups: updatedGroups
+      })
+
+      if (
+        selectedSession.isOpen &&
+        actions.window.checkId(selectedSession.windowId) &&
+        chrome.tabGroups
+      ) {
+        try {
+          await chrome.tabGroups.update(targetGroup.id, {
+            title: title || "Unnamed Group",
+            color
+          })
+          await actions.session.refreshGroups()
+        } catch (err) {
+          // Defensive
+        }
+      }
+
+      showAlert({ text: "Group updated", type: "info" })
+    }
+  }
+
+  const handleUngroupGroup = async () => {
+    if (!selectedSession || !groupModalState.group) return
+    const targetGroup = groupModalState.group
+
+    const currentGroups = selectedSession.groups || []
+    const updatedGroups = currentGroups.filter(
+      (g) => Number(g.id) !== Number(targetGroup.id)
+    )
+
+    const tabs = [...(selectedSession.tabs || [])]
+    const groupTabIds = tabs
+      .filter((t) => Number(t.groupId) === Number(targetGroup.id))
+      .map((t) => t.id)
+
+    const updatedTabs = tabs.map((t) =>
+      Number(t.groupId) === Number(targetGroup.id) ? { ...t, groupId: -1 } : t
+    )
+
+    await store.sessions.setTabs(selectedSession.id, updatedTabs)
+    await store.sessions.basicUpdate(selectedSession.id, {
+      groups: updatedGroups
+    })
+
+    if (
+      selectedSession.isOpen &&
+      actions.window.checkId(selectedSession.windowId) &&
+      chrome.tabGroups &&
+      chrome.tabs.ungroup
+    ) {
+      try {
+        const liveTabIds = groupTabIds.filter((id) => id > 0)
+        if (liveTabIds.length > 0) {
+          await chrome.tabs.ungroup(liveTabIds as [number, ...number[]])
+        }
+        await actions.session.refreshGroups()
+      } catch (err) {
+        // Defensive
+      }
+    }
+
+    showAlert({ text: "Tabs ungrouped", type: "info" })
+  }
+
+  const handleDeleteGroupAndTabs = async () => {
+    if (!selectedSession || !groupModalState.group) return
+    const targetGroup = groupModalState.group
+
+    const currentGroups = selectedSession.groups || []
+    const updatedGroups = currentGroups.filter(
+      (g) => Number(g.id) !== Number(targetGroup.id)
+    )
+
+    const tabs = [...(selectedSession.tabs || [])]
+    const groupTabIds = tabs
+      .filter((t) => Number(t.groupId) === Number(targetGroup.id))
+      .map((t) => t.id)
+    const remainingTabs = tabs
+      .filter((t) => Number(t.groupId) !== Number(targetGroup.id))
+      .map((t, idx) => ({ ...t, index: idx }))
+
+    await store.sessions.setTabs(selectedSession.id, remainingTabs)
+    await store.sessions.basicUpdate(selectedSession.id, {
+      groups: updatedGroups
+    })
+
+    if (
+      selectedSession.isOpen &&
+      actions.window.checkId(selectedSession.windowId)
+    ) {
+      try {
+        const liveTabIds = groupTabIds.filter((id) => id > 0)
+        if (liveTabIds.length > 0) {
+          await chrome.tabs.remove(liveTabIds)
+        }
+        await actions.session.refreshGroups()
+      } catch (err) {
+        // Defensive
+      }
+    }
+
+    showAlert({ text: "Group and its tabs deleted", type: "info" })
   }
 
   const handleOpenSession = async (sessionToOpen?: Session) => {
@@ -464,10 +688,34 @@ const SessionsTabPage = () => {
               if (draggedTabObj.pinned) {
                 await chrome.tabs.update(draggedTabObj.id, { pinned: false })
               }
-              await chrome.tabs.group({
-                tabIds: [draggedTabObj.id],
-                groupId: targetGroupId
-              })
+              try {
+                await chrome.tabs.group({
+                  tabIds: [draggedTabObj.id],
+                  groupId: targetGroupId
+                })
+              } catch {
+                const newGroupId = (await chrome.tabs.group({
+                  tabIds: [draggedTabObj.id],
+                  createProperties: { windowId: selectedSession.windowId }
+                })) as number
+                const sessionGroup = selectedSession.groups?.find(
+                  (g) => Number(g.id) === Number(targetGroupId)
+                )
+                if (sessionGroup) {
+                  await chrome.tabGroups.update(newGroupId, {
+                    title: sessionGroup.title,
+                    color: sessionGroup.color as chrome.tabGroups.Color
+                  })
+                  const updatedGroups = (selectedSession.groups || []).map((g) =>
+                    Number(g.id) === Number(targetGroupId)
+                      ? { ...g, id: newGroupId }
+                      : g
+                  )
+                  await store.sessions.basicUpdate(selectedSession.id, {
+                    groups: updatedGroups
+                  })
+                }
+              }
             } else if (targetGroupId <= 0 && originalGroupId > 0) {
               await chrome.tabs.ungroup([draggedTabObj.id])
             }
@@ -616,6 +864,7 @@ const SessionsTabPage = () => {
             setSearchInput={setSearchInput}
             onRenameSession={handleRenameSession}
             onColorChange={handleColorChange}
+            onCreateGroup={() => handleOpenCreateGroup()}
             onToggleMain={handleToggleMain}
             onToggleFreeze={handleToggleFreeze}
             onOpenSession={() => handleOpenSession()}
@@ -665,19 +914,34 @@ const SessionsTabPage = () => {
                               borderLeftColor: group.color || "var(--primary-color)"
                             }}
                           >
-                            <span className="collapse-arrow">
-                              {isCollapsed ? <MdChevronRight /> : <MdExpandMore />}
-                            </span>
-                            <span
-                              className="group-color-dot"
-                              style={{
-                                backgroundColor: group.color || "var(--primary-color)"
-                              }}
-                            />
-                            <span className="group-title">
-                              {group.title || "Unnamed Group"}
-                            </span>
-                            <span className="group-count">({tabs.length})</span>
+                            <div className="group-header-left">
+                              <span className="collapse-arrow">
+                                {isCollapsed ? <MdChevronRight /> : <MdExpandMore />}
+                              </span>
+                              <span
+                                className="group-color-dot"
+                                style={{
+                                  backgroundColor: group.color || "var(--primary-color)"
+                                }}
+                              />
+                              <span className="group-title">
+                                {group.title || "Unnamed Group"}
+                              </span>
+                              <span className="group-count">({tabs.length})</span>
+                            </div>
+
+                            <div className="group-header-actions">
+                              <button
+                                className="group-action-btn"
+                                title="Edit group"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleOpenEditGroup(group)
+                                }}
+                              >
+                                <MdEdit />
+                              </button>
+                            </div>
                           </div>
 
                           {!isCollapsed && (
@@ -816,9 +1080,24 @@ const SessionsTabPage = () => {
               onDeleteSelected={handleBatchDeleteTabs}
               onOpenSelected={handleBatchOpenTabs}
               onMoveToSession={handleBatchMoveTabs}
+              onGroupSelected={() => handleOpenCreateGroup(selectedTabIds)}
             />
           )}
         </div>
+
+        {/* Create / Edit Tab Group Modal */}
+        <GroupModal
+          isOpen={groupModalState.isOpen}
+          onClose={() =>
+            setGroupModalState((prev) => ({ ...prev, isOpen: false }))
+          }
+          mode={groupModalState.mode}
+          initialGroup={groupModalState.group}
+          selectedTabsCount={groupModalState.tabIdsToGroup?.length || 0}
+          onSave={handleSaveGroup}
+          onUngroup={handleUngroupGroup}
+          onDeleteGroupAndTabs={handleDeleteGroupAndTabs}
+        />
 
         {/* Delete Session Confirmation Modal */}
         {sessionToDelete && (

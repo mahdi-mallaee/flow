@@ -4,7 +4,8 @@ import {
   MdClose,
   MdContentCopy,
   MdDeleteOutline,
-  MdDriveFileMove
+  MdDriveFileMove,
+  MdFolderOpen
 } from "react-icons/md"
 import type { Session, Tab } from "~utils/types"
 import "./BatchActionBar.scss"
@@ -19,6 +20,7 @@ interface BatchActionBarProps {
   onDeleteSelected: () => void
   onOpenSelected: () => void
   onMoveToSession: (targetSessionId: string) => void
+  onGroupSelected?: () => void
 }
 
 const BatchActionBar = ({
@@ -30,7 +32,8 @@ const BatchActionBar = ({
   onClearSelection,
   onDeleteSelected,
   onOpenSelected,
-  onMoveToSession
+  onMoveToSession,
+  onGroupSelected
 }: BatchActionBarProps) => {
   const [showMoveDropdown, setShowMoveDropdown] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -82,6 +85,17 @@ const BatchActionBar = ({
           <MdContentCopy />
           <span>{copied ? "Copied!" : "Copy URLs"}</span>
         </button>
+
+        {onGroupSelected && (
+          <button
+            className="batch-btn"
+            title="Create a tab group from selected tabs"
+            onClick={onGroupSelected}
+          >
+            <MdFolderOpen />
+            <span>Group</span>
+          </button>
+        )}
 
         <div className="move-dropdown-wrapper">
           <button

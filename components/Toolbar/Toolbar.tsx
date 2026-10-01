@@ -2,6 +2,7 @@ import { useState, type Dispatch, type SetStateAction } from "react"
 import { BiWindowOpen } from "react-icons/bi"
 import { FaSnowflake } from "react-icons/fa"
 import {
+  MdAdd,
   MdChecklist,
   MdClose,
   MdDone,
@@ -23,6 +24,7 @@ interface ToolbarProps {
   setSearchInput: Dispatch<SetStateAction<string>>
   onRenameSession?: (id: string, newTitle: string) => Promise<void>
   onColorChange?: (id: string, colorCode: number) => Promise<void>
+  onCreateGroup?: () => void
   onToggleMain?: () => void
   onToggleFreeze?: () => void
   onOpenSession?: () => void
@@ -40,6 +42,7 @@ const Toolbar = ({
   setSearchInput,
   onRenameSession,
   onColorChange,
+  onCreateGroup,
   onToggleMain,
   onToggleFreeze,
   onOpenSession,
@@ -216,6 +219,17 @@ const Toolbar = ({
               >
                 <MdClose />
                 <span>Close Window</span>
+              </button>
+            )}
+
+            {onCreateGroup && (
+              <button
+                className="action-pill-btn new-group-btn"
+                onClick={onCreateGroup}
+                title="Create a new Tab Group"
+              >
+                <MdAdd />
+                <span>New Group</span>
               </button>
             )}
 
