@@ -1,27 +1,39 @@
 import actions from "~actions"
 
-type input = {
+type OpenSessionsPageInput = {
   windowId?: number
   pin?: boolean
   active?: boolean
+  sessionId?: string
 }
 
-const openSessionsPage = async ({ windowId, pin = true, active = true }: input = {}) => {
+const openSessionsPage = async ({
+  windowId,
+  pin = true,
+  active = true,
+  sessionId
+}: OpenSessionsPageInput = {}) => {
   const targetWindowId = actions.window.checkId(windowId)
     ? windowId
     : (await chrome.windows.getCurrent()).id
-  const pageUrl = chrome.runtime.getURL("tabs/sessions.html")
+  const baseUrl = chrome.runtime.getURL("tabs/sessions.html")
+  const targetUrl = sessionId
+    ? `${baseUrl}?sessionId=${encodeURIComponent(sessionId)}`
+    : baseUrl
   const windowTabs = await actions.window.getTabs(targetWindowId)
-  const index = windowTabs ? windowTabs.findIndex((tab) => tab.url === pageUrl) : -1
+  const existingTab = windowTabs?.find((tab) => tab.url?.startsWith(baseUrl))
 
-  if (windowTabs && index !== -1) {
-    await chrome.tabs.update(windowTabs[index].id, { active: true })
+  if (existingTab) {
+    await chrome.tabs.update(
+      existingTab.id,
+      sessionId ? { active: true, url: targetUrl } : { active: true }
+    )
     await chrome.windows.update(targetWindowId, { focused: true })
   } else {
     await chrome.tabs.create({
-      url: pageUrl,
+      url: targetUrl,
       pinned: pin,
-      active: active,
+      active,
       index: 0,
       windowId: targetWindowId
     })

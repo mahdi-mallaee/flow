@@ -155,25 +155,25 @@
     }
   }
 
-  .edit-session-title-container {
+  .inline-rename-area {
+    flex: 1;
+    min-width: 0;
     display: flex;
-    gap: 6px;
-    padding: 5px 8px;
-    min-height: 42px;
     align-items: center;
+    gap: 4px;
 
     input {
       flex: 1;
       min-width: 0;
-      height: 32px;
-      padding: 0 10px;
+      height: 28px;
+      padding: 0 8px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--primary-color);
       background-color: var(--background-color);
       color: var(--on-background-color);
       font-size: 12.5px;
       outline: none;
-      box-shadow: 0 0 0 3px var(--primary-soft);
+      box-shadow: 0 0 0 2px var(--primary-soft);
     }
 
     .confirm-btn {

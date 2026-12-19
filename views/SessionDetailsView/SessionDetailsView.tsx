@@ -62,7 +62,11 @@ const SessionDetailsView = () => {
             type="button"
             className="workspace-mini-btn"
             title="Open in Full Session Manager"
-            onClick={() => actions.session.openSessionsPage()}
+            onClick={() =>
+              actions.session.openSessionsPage({
+                sessionId: selectedSession.id
+              })
+            }
           >
             <MdOpenInNew />
             <span>Manage</span>

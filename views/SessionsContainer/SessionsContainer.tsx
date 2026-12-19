@@ -11,9 +11,18 @@ import { INPUT_MAX_LENGTH } from "~utils/constants"
 import { type Session } from "~utils/types"
 import "./SessionsContainer.scss"
 
-const SessionsContainer = () => {
+type SessionFilter = "all" | "open" | "frozen"
+
+const SessionsContainer = ({
+  autoRenameSessionId,
+  onAutoRenameHandled
+}: {
+  autoRenameSessionId?: string | null
+  onAutoRenameHandled?: () => void
+} = {}) => {
   const [sessionTitleInput, setSessionTitleInput] = useState("")
   const [gettingSessionName, setGettingSessionName] = useState(false)
+  const [filter, setFilter] = useState<SessionFilter>("all")
   const { showAlert, renderAlert } = useAlertMessage()
 
   const settings = useSettings()
@@ -159,6 +168,16 @@ const SessionsContainer = () => {
 
   const scrollRef = useRef(null)
 
+  const openCount = sessions.filter((s) => s.isOpen).length
+  const frozenCount = sessions.filter((s) => s.freeze).length
+
+  const filteredSessions =
+    filter === "open"
+      ? orderedSessions.filter((s) => s.isOpen)
+      : filter === "frozen"
+        ? orderedSessions.filter((s) => s.freeze)
+        : orderedSessions
+
   return (
     <>
       {renderAlert()}
@@ -181,6 +200,35 @@ const SessionsContainer = () => {
         </div>
 
         <div className="sessions" ref={scrollRef}>
+          {sessions.length >= 2 && (
+            <div className="session-filter-pills" role="group" aria-label="Filter sessions">
+              <button
+                type="button"
+                className={`filter-pill ${filter === "all" ? "active" : ""}`}
+                aria-pressed={filter === "all"}
+                onClick={() => setFilter("all")}
+              >
+                All <span className="pill-count">{sessions.length}</span>
+              </button>
+              <button
+                type="button"
+                className={`filter-pill ${filter === "open" ? "active" : ""}`}
+                aria-pressed={filter === "open"}
+                onClick={() => setFilter("open")}
+              >
+                Open <span className="pill-count">{openCount}</span>
+              </button>
+              <button
+                type="button"
+                className={`filter-pill ${filter === "frozen" ? "active" : ""}`}
+                aria-pressed={filter === "frozen"}
+                onClick={() => setFilter("frozen")}
+              >
+                Frozen <span className="pill-count">{frozenCount}</span>
+              </button>
+            </div>
+          )}
+
           {gettingSessionName && (
             <div className="get-session-title-container">
               <input
@@ -249,7 +297,20 @@ const SessionsContainer = () => {
                 tabs into workspaces.
               </div>
             </div>
-          ) : (
+          ) : filteredSessions.length === 0 ? (
+            <div className="empty-filter-state">
+              <span>
+                No {filter === "open" ? "open" : "frozen"} sessions
+              </span>
+              <button
+                type="button"
+                className="show-all-btn"
+                onClick={() => setFilter("all")}
+              >
+                Show all
+              </button>
+            </div>
+          ) : filter === "all" ? (
             <ReorderList
               items={orderedSessions}
               onReorder={handleLiveReorder}
@@ -266,6 +327,8 @@ const SessionsContainer = () => {
                     sessionClickHandler={sessionClickHandler}
                     mainButtonClickHandler={mainButtonClickHandler}
                     deleteSession={deleteSession}
+                    autoRename={session.id === autoRenameSessionId}
+                    onAutoRenameHandled={onAutoRenameHandled}
                     editSession={(
                       id: string,
                       title: string,
@@ -277,6 +340,27 @@ const SessionsContainer = () => {
                 </ReorderItem>
               ))}
             </ReorderList>
+          ) : (
+            <div className="filtered-sessions-list">
+              {filteredSessions.map((session) => (
+                <SessionCard
+                  key={session.id}
+                  session={session}
+                  sessionClickHandler={sessionClickHandler}
+                  mainButtonClickHandler={mainButtonClickHandler}
+                  deleteSession={deleteSession}
+                  autoRename={session.id === autoRenameSessionId}
+                  onAutoRenameHandled={onAutoRenameHandled}
+                  editSession={(
+                    id: string,
+                    title: string,
+                    callBack: Function
+                  ) => {
+                    editSession(id, title, callBack)
+                  }}
+                />
+              ))}
+            </div>
           )}
         </div>
       </section>

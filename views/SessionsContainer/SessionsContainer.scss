@@ -56,6 +56,77 @@
     gap: 8px;
   }
 
+  .session-filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    .filter-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--outline-color);
+      background-color: var(--surface-color);
+      color: var(--on-background-variant-color);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--transition-fast),
+        border-color var(--transition-fast), color var(--transition-fast);
+
+      .pill-count {
+        font-size: 9.5px;
+        font-weight: 600;
+        opacity: 0.8;
+      }
+
+      &:hover:not(.active) {
+        background-color: var(--background-hover-color);
+        color: var(--on-surface-color);
+      }
+
+      &.active {
+        background-color: var(--primary-soft);
+        border-color: color-mix(in oklab, var(--primary-color) 65%, var(--outline-color));
+        color: var(--on-surface-color);
+        font-weight: 600;
+      }
+    }
+  }
+
+  .filtered-sessions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .empty-filter-state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--outline-strong);
+    background-color: var(--surface-color);
+    font-size: 12px;
+    color: var(--on-background-variant-color);
+
+    .show-all-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-color);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  }
+
   .new-session-button {
     appearance: none;
     display: inline-flex;

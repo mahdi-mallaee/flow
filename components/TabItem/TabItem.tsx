@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { MdCheck, MdPublic } from "react-icons/md"
 import faviconURL from "~utils/faviconUrl"
 import isFirefox from "~utils/isFirefox"
@@ -10,13 +10,17 @@ interface TabItemProps {
   onClick: () => void
   selected?: boolean
   onToggleSelect?: () => void
+  titleNode?: ReactNode
+  urlNode?: ReactNode
 }
 
 const TabItem = ({
   tab,
   onClick,
   selected = false,
-  onToggleSelect
+  onToggleSelect,
+  titleNode,
+  urlNode
 }: TabItemProps) => {
   const [iconError, setIconError] = useState(false)
   const iconSrc = isFirefox() ? tab.iconUrl : faviconURL(tab.url)
@@ -63,8 +67,10 @@ const TabItem = ({
       </span>
 
       <div className="tab-details-container">
-        <div className="title">{tab.title || tab.url || "Untitled Tab"}</div>
-        <div className="url">{tab.url}</div>
+        <div className="title">
+          {titleNode ?? (tab.title || tab.url || "Untitled Tab")}
+        </div>
+        <div className="url">{urlNode ?? tab.url}</div>
       </div>
     </div>
   )

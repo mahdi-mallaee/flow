@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { MdOpenInNew, MdSearchOff } from "react-icons/md"
 import actions from "~actions"
 import TabItem from "~components/TabItem"
@@ -19,6 +19,23 @@ const SearchView = ({ searchQuery }: { searchQuery: string }) => {
   }, [searchQuery])
 
   const normalizedQuery = debouncedQuery.trim().toLowerCase()
+  const rawQuery = debouncedQuery.trim()
+
+  const highlightMatch = (text?: string): ReactNode => {
+    if (!text) return null
+    if (!rawQuery) return text
+    const escaped = rawQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    const parts = text.split(new RegExp(`(${escaped})`, "gi"))
+    return parts.map((part, i) =>
+      part.toLowerCase() === normalizedQuery ? (
+        <mark className="search-highlight" key={i}>
+          {part}
+        </mark>
+      ) : (
+        part
+      )
+    )
+  }
 
   const matchingSessions = useMemo(() => {
     if (!normalizedQuery) return []
@@ -94,7 +111,9 @@ const SearchView = ({ searchQuery }: { searchQuery: string }) => {
                     <span className={`tabs-count color-${session.colorCode}`}>
                       {session.tabs.length <= 99 ? session.tabs.length : "99+"}
                     </span>
-                    <span className="session-name">{session.title}</span>
+                    <span className="session-name">
+                      {highlightMatch(session.title)}
+                    </span>
                     <MdOpenInNew className="open-icon" aria-hidden="true" />
                   </button>
                 ))}
@@ -114,6 +133,8 @@ const SearchView = ({ searchQuery }: { searchQuery: string }) => {
                   <TabItem
                     key={tab.id}
                     tab={tab}
+                    titleNode={highlightMatch(tab.title || tab.url || "Untitled Tab")}
+                    urlNode={highlightMatch(tab.url)}
                     onClick={() => tabClickHandler(session, tab)}
                   />
                 ))}

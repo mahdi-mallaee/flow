@@ -28,6 +28,8 @@ type SessionCardArgs = {
   mainButtonClickHandler: (id: string) => void
   deleteSession: (session: Session) => void
   editSession: (id: string, title: string, callBack: Function) => void
+  autoRename?: boolean
+  onAutoRenameHandled?: () => void
 }
 
 type State = "default" | "title-edit" | "delete-confirmation"
@@ -45,11 +47,21 @@ const SessionCard = ({
   sessionClickHandler,
   mainButtonClickHandler,
   deleteSession,
-  editSession
+  editSession,
+  autoRename = false,
+  onAutoRenameHandled
 }: SessionCardArgs) => {
   const [sessionTitleInput, setSessionTitleInput] = useState("")
   const [sessionCardState, setSessionCardState] = useState<State>("default")
   const nav = useNavigate()
+
+  useEffect(() => {
+    if (autoRename) {
+      setSessionTitleInput("")
+      setSessionCardState("title-edit")
+      onAutoRenameHandled?.()
+    }
+  }, [autoRename])
 
   const menuId = useId()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
@@ -135,51 +147,6 @@ const SessionCard = ({
 
   const hasBadges = session.isOpen || session.main || session.freeze
 
-  if (sessionCardState === "title-edit") {
-    return (
-      <div className="session">
-        <div className="edit-session-title-container">
-          <input
-            autoFocus
-            maxLength={INPUT_MAX_LENGTH}
-            type="text"
-            className="edit-title-input"
-            placeholder={session.title}
-            value={sessionTitleInput}
-            aria-label="Session title"
-            onChange={(e) => setSessionTitleInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") submitRename()
-              if (e.key === "Escape") {
-                setSessionCardState("default")
-                setSessionTitleInput("")
-              }
-            }}
-          />
-          <button
-            type="button"
-            className="icon-button confirm-btn"
-            title="Save title"
-            onClick={submitRename}
-          >
-            <MdDone />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            title="Cancel"
-            onClick={() => {
-              setSessionCardState("default")
-              setSessionTitleInput("")
-            }}
-          >
-            <MdClose />
-          </button>
-        </div>
-      </div>
-    )
-  }
-
   if (sessionCardState === "delete-confirmation") {
     return (
       <div className="session">
@@ -210,7 +177,10 @@ const SessionCard = ({
     <div className="session">
       <div
         className={`session-container ${session.isOpen ? "open" : ""}`}
-        onClick={(e) => sessionClickHandler(session, e)}
+        onClick={(e) => {
+          if (sessionCardState === "title-edit") return
+          sessionClickHandler(session, e)
+        }}
       >
         <ItemDragController id={session.id}>
           <span
@@ -226,33 +196,83 @@ const SessionCard = ({
           {session.tabs.length <= 99 ? session.tabs.length : "99+"}
         </div>
 
-        <div className="session-info">
-          <div className="title" title={session.title}>
-            {session.title}
+        {sessionCardState === "title-edit" ? (
+          <div
+            className="inline-rename-area"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              autoFocus
+              maxLength={INPUT_MAX_LENGTH}
+              type="text"
+              className="edit-title-input"
+              placeholder={session.title}
+              value={sessionTitleInput}
+              aria-label="Session title"
+              onChange={(e) => setSessionTitleInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") submitRename()
+                if (e.key === "Escape") {
+                  setSessionCardState("default")
+                  setSessionTitleInput("")
+                }
+              }}
+              onBlur={() => {
+                setSessionCardState("default")
+                setSessionTitleInput("")
+              }}
+            />
+            <button
+              type="button"
+              className="icon-button confirm-btn"
+              title="Save title"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={submitRename}
+            >
+              <MdDone />
+            </button>
+            <button
+              type="button"
+              className="icon-button"
+              title="Cancel"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setSessionCardState("default")
+                setSessionTitleInput("")
+              }}
+            >
+              <MdClose />
+            </button>
           </div>
-          {hasBadges && (
-            <div className="status-badges">
-              {session.isOpen && (
-                <span className="status-chip open">
-                  <span className="dot" />
-                  Open
-                </span>
-              )}
-              {session.main && (
-                <span className="status-chip main">
-                  <MdPushPin />
-                  Main
-                </span>
-              )}
-              {session.freeze && (
-                <span className="status-chip freeze">
-                  <FaSnowflake />
-                  Frozen
-                </span>
-              )}
+        ) : (
+          <div className="session-info">
+            <div className="title" title={session.title}>
+              {session.title}
             </div>
-          )}
-        </div>
+            {hasBadges && (
+              <div className="status-badges">
+                {session.isOpen && (
+                  <span className="status-chip open">
+                    <span className="dot" />
+                    Open
+                  </span>
+                )}
+                {session.main && (
+                  <span className="status-chip main">
+                    <MdPushPin />
+                    Main
+                  </span>
+                )}
+                {session.freeze && (
+                  <span className="status-chip freeze">
+                    <FaSnowflake />
+                    Frozen
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="card-actions">
           <button
@@ -311,7 +331,7 @@ const SessionCard = ({
           className="popover-item"
           onClick={() => {
             closePopover()
-            actions.session.openSessionsPage()
+            actions.session.openSessionsPage({ sessionId: session.id })
           }}
         >
           <MdOpenInNew />

@@ -8,6 +8,7 @@ import "./MainView.scss"
 
 export default function MainView() {
   const [searchQuery, setSearchQuery] = useState("")
+  const [renamingSessionId, setRenamingSessionId] = useState<string | null>(null)
 
   return (
     <div className="main-tab-view">
@@ -46,8 +47,13 @@ export default function MainView() {
         <SearchView searchQuery={searchQuery} />
       ) : (
         <div className="main-scroll-body">
-          <UnsavedWindowsContainer />
-          <SessionsContainer />
+          <UnsavedWindowsContainer
+            onSessionSaved={(sessionId) => setRenamingSessionId(sessionId)}
+          />
+          <SessionsContainer
+            autoRenameSessionId={renamingSessionId}
+            onAutoRenameHandled={() => setRenamingSessionId(null)}
+          />
         </div>
       )}
     </div>

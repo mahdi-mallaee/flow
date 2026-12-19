@@ -76,9 +76,17 @@ const SessionsTabPage = () => {
     return sessions.find((s) => s.id === selectedSessionId) || sessions[0]
   }, [sessions, selectedSessionId])
 
-  // Sync initial selected session on load
+  // Sync initial selected session on load (honors ?sessionId=... deep-link)
   useEffect(() => {
     if (!selectedSessionId && sessions.length > 0) {
+      const requestedId = new URLSearchParams(window.location.search).get(
+        "sessionId"
+      )
+      if (requestedId && sessions.some((s) => s.id === requestedId)) {
+        setSelectedSessionId(requestedId)
+        return
+      }
+
       chrome.windows.getCurrent().then((window) => {
         if (actions.window.checkId(window.id)) {
           const matching = sessions.find((s) => s.windowId === window.id)

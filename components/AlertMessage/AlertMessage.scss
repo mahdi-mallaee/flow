@@ -1,29 +1,60 @@
 .alert-message-container {
   position: fixed;
-  top: 10px;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  pointer-events: none;
   display: flex;
-  width: 100%;
   align-items: center;
   justify-content: center;
-  padding: 0 8px;
+  padding: 0 12px;
 
   .message {
-    max-width: min(100%, 300px);
+    max-width: min(100%, 340px);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     font-size: 12px;
-    padding: 6px 12px;
-    border-radius: 8px;
+    font-weight: 500;
+    line-height: 1.35;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--outline-color);
+    color: var(--on-surface-color);
+    box-shadow: var(--shadow-popover);
+
+    .alert-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
 
     &.info {
       background-color: var(--alert-info);
+      border-color: color-mix(in oklab, var(--primary-color) 40%, var(--outline-color));
+
+      .alert-icon {
+        color: var(--on-surface-color);
+      }
     }
 
     &.warning {
       background-color: var(--alert-warning);
+      border-color: color-mix(in oklab, #d97706 40%, var(--outline-color));
+
+      .alert-icon {
+        color: #d97706;
+      }
     }
 
     &.error {
       background-color: var(--alert-error);
+      border-color: color-mix(in oklab, var(--danger-color) 45%, var(--outline-color));
+
+      .alert-icon {
+        color: var(--danger-color);
+      }
     }
   }
 }

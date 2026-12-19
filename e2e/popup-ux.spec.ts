@@ -103,6 +103,9 @@ test.describe("Popup UX and discoverability", () => {
       popup.locator(".search-view .tab-item .title", { hasText: "Design Spec" })
     ).toBeVisible()
     await expect(
+      popup.locator(".search-view .search-highlight", { hasText: "Design" }).first()
+    ).toBeVisible()
+    await expect(
       popup.locator(".search-view .tab-item .title", {
         hasText: "Budget Sheet"
       })
@@ -249,5 +252,69 @@ test.describe("Popup UX and discoverability", () => {
         return basics.map((s) => s.title)
       })
       .toEqual(["First Session", "Second Session"])
+  })
+
+  test("filters sessions via All/Open/Frozen chips and deep-links Workspace", async ({
+    context,
+    extensionId,
+    serviceWorker
+  }) => {
+    const popup = await openExtensionPage(context, extensionId, "popup.html")
+
+    // Create two sessions
+    for (const title of ["Alpha Space", "Beta Space"]) {
+      await popup.locator("button.new-session-button").click()
+      const input = popup.locator('input[name="session-title-input"]')
+      await input.fill(title)
+      await input.press("Enter")
+      await expect(
+        popup.locator(".session .title", { hasText: title })
+      ).toBeVisible()
+    }
+
+    await popup.bringToFront()
+    await expect(popup.locator(".session-filter-pills")).toBeVisible()
+
+    // Freeze only Alpha Space
+    const alphaCard = popup.locator(".session", { hasText: "Alpha Space" })
+    await alphaCard.locator('button[title="Session actions"]').click()
+    await alphaCard
+      .locator(".session-action-popover")
+      .getByRole("button", { name: "Freeze Auto-Save" })
+      .click()
+    await expect(
+      alphaCard.locator(".status-chip.freeze", { hasText: "Frozen" })
+    ).toBeVisible()
+
+    // Filter by Frozen -> only Alpha Space visible
+    await popup
+      .locator(".session-filter-pills")
+      .getByRole("button", { name: /Frozen/ })
+      .click()
+    await expect(popup.locator(".session")).toHaveCount(1)
+    await expect(popup.locator(".session .title")).toHaveText(["Alpha Space"])
+
+    // Filter back to All -> both visible
+    await popup
+      .locator(".session-filter-pills")
+      .getByRole("button", { name: /All/ })
+      .click()
+    await expect(popup.locator(".session")).toHaveCount(2)
+
+    // Deep-link directly to Alpha Space in Workspace
+    const basics =
+      (await readStore<BasicSessionRecord[]>(serviceWorker, "basicSessions")) ??
+      []
+    const alphaSession = basics.find((s) => s.title === "Alpha Space")
+    expect(alphaSession).toBeDefined()
+
+    const workspacePage = await openExtensionPage(
+      context,
+      extensionId,
+      `tabs/sessions.html?sessionId=${encodeURIComponent(alphaSession!.id)}`
+    )
+    await expect(
+      workspacePage.locator(".toolbar-container .session-title")
+    ).toHaveText("Alpha Space")
   })
 })

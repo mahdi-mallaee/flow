@@ -143,4 +143,12 @@
       font-size: 12px;
     }
   }
+
+  .search-highlight {
+    background-color: var(--primary-soft);
+    color: var(--on-surface-color);
+    font-weight: 600;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
 }

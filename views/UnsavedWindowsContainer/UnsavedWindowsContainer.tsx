@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { MdAdd, MdTab } from "react-icons/md"
 import actions from "~actions"
 import useAlertMessage from "~hooks/useAlertMessage"
+import store from "~store"
 import { WINDOWID_NONE } from "~utils/constants"
 import { localStore } from "~utils/storageManager"
 import { StoreKeys, type UnsavedWindow } from "~utils/types"
@@ -14,7 +15,11 @@ interface WindowPreview {
   tabCount: number
 }
 
-const UnsavedWindowsContainer = () => {
+const UnsavedWindowsContainer = ({
+  onSessionSaved
+}: {
+  onSessionSaved?: (sessionId: string) => void
+}) => {
   const [unsavedWindows] = useStorage<UnsavedWindow[]>(
     {
       key: StoreKeys.unsavedWindows,
@@ -40,10 +45,19 @@ const UnsavedWindowsContainer = () => {
     const result = await actions.session.create({ windowId: window.id })
     if (!result) {
       showAlert({ text: "Session creation failed", type: "error" })
+      return
     }
 
-    actions.window.refreshUnsavedWindows()
-    actions.session.refreshOpenSessions()
+    await actions.window.refreshUnsavedWindows()
+    await actions.session.refreshOpenSessions()
+
+    if (onSessionSaved) {
+      const allSessions = await store.sessions.getAll()
+      const created = allSessions.find((s) => s.windowId === window.id)
+      if (created) {
+        onSessionSaved(created.id)
+      }
+    }
   }
 
   const focusWindowHandler = async (windowId: number) => {
