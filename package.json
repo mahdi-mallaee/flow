@@ -9,7 +9,11 @@
     "dev": "plasmo dev --hoist",
     "build": "plasmo build --hoist",
     "package": "plasmo package",
-    "firefox": "plasmo build --target=firefox-mv3 --hoist"
+    "package:firefox": "plasmo package --target=firefox-mv3",
+    "firefox": "plasmo build --target=firefox-mv3 --hoist",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@plasmohq/storage": "^1.15.0",
@@ -24,6 +28,7 @@
   },
   "devDependencies": {
     "@plasmohq/prettier-plugin-sort-imports": "3.6.4",
+    "@playwright/test": "^1.66.1",
     "@types/chrome": "^0.1.43",
     "@types/node": "25.9.3",
     "@types/react": "^19.2.17",

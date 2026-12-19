@@ -1,0 +1,236 @@
+.group-modal {
+  width: 380px;
+  background-color: var(--surface-color);
+  border: 1px solid var(--outline-color);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  animation: modalFadeIn 0.15s ease-out;
+
+  .modal-body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    &.confirm-view {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--on-surface-color);
+
+      p {
+        margin: 0;
+      }
+
+      .subtext {
+        margin-top: 6px;
+        color: var(--on-background-variant-color);
+        font-size: 12px;
+
+        &.danger-text {
+          color: var(--on-background-warning-color);
+          font-weight: 500;
+        }
+      }
+
+      .modal-actions {
+        margin-top: 14px;
+        padding: 0;
+        border-top: none;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      .form-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--on-background-variant-color);
+      }
+
+      .group-name-input {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 14px;
+        border: 1px solid var(--outline-color);
+        border-radius: 6px;
+        background-color: var(--background-color);
+        color: var(--on-background-color);
+        outline: none;
+        transition: border-color 0.12s ease;
+
+        &:focus {
+          border-color: var(--primary-color);
+        }
+
+        &::placeholder {
+          color: var(--on-background-disabled-color);
+        }
+      }
+
+      .color-palette {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 2px;
+
+        .color-swatch {
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          border: 2px solid transparent;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0;
+          transition: transform 0.12s ease, border-color 0.12s ease;
+
+          &:hover {
+            transform: scale(1.12);
+          }
+
+          &.selected {
+            border-color: var(--on-background-color);
+            transform: scale(1.12);
+            box-shadow: 0 0 0 2px var(--surface-color);
+          }
+
+          .check-icon {
+            font-size: 16px;
+            color: #ffffff;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+          }
+        }
+      }
+    }
+
+    .group-info-hint {
+      font-size: 12px;
+      color: var(--on-background-variant-color);
+      padding: 6px 10px;
+      background-color: var(--background-color);
+      border-radius: 6px;
+      border: 1px dashed var(--outline-color);
+    }
+
+    .danger-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--outline-color);
+
+      .danger-link-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: none;
+        border: none;
+        padding: 4px 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--on-background-variant-color);
+        cursor: pointer;
+        border-radius: 4px;
+        transition: all 0.12s ease;
+
+        svg {
+          font-size: 15px;
+        }
+
+        &:hover {
+          background-color: var(--background-hover-color);
+          color: var(--on-background-color);
+        }
+
+        &.danger {
+          color: var(--on-background-warning-color);
+
+          &:hover {
+            background-color: rgba(217, 48, 37, 0.1);
+          }
+        }
+      }
+    }
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--outline-color);
+    background-color: var(--surface-color);
+
+    .modal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--outline-color);
+      background-color: var(--background-color);
+      color: var(--on-background-color);
+      transition: all 0.12s ease;
+
+      &:hover:not(:disabled) {
+        background-color: var(--background-hover-color);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      &.primary-btn {
+        background-color: var(--primary-color);
+        color: var(--on-primary-color);
+        border-color: var(--primary-color);
+        font-weight: 600;
+
+        &:hover:not(:disabled) {
+          opacity: 0.9;
+        }
+      }
+
+      &.confirm-btn {
+        background-color: var(--background-select-color);
+        color: var(--on-background-color);
+        border-color: var(--primary-color);
+        font-weight: 600;
+      }
+
+      &.danger {
+        background-color: var(--alert-error);
+        color: var(--on-background-warning-color);
+        border-color: var(--on-background-warning-color);
+        font-weight: 600;
+
+        &:hover:not(:disabled) {
+          opacity: 0.9;
+        }
+      }
+    }
+  }
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

@@ -1,0 +1,350 @@
+import {
+  createTabInWindow,
+  dataUrl,
+  expect,
+  openExtensionPage,
+  readStore,
+  test,
+  type BasicSessionRecord,
+  type OpenSessionRecord,
+  type SessionTabsRecord
+} from "./fixtures"
+
+test.describe("Session lifecycle and sync", () => {
+  test("creates, renames, toggles Main pin, and deletes a session", async ({
+    context,
+    extensionId,
+    serviceWorker
+  }) => {
+    const sessionsPage = await openExtensionPage(
+      context,
+      extensionId,
+      "tabs/sessions.html"
+    )
+
+    // Create a new session from the sidebar
+    await sessionsPage.locator("button.new-session-btn").click()
+    const nameInput = sessionsPage.locator('input[placeholder="Session name..."]')
+    await nameInput.fill("Work Session")
+    await nameInput.press("Enter")
+
+    await expect(
+      sessionsPage.locator(".sidebar .session-name", {
+        hasText: "Work Session"
+      })
+    ).toBeVisible()
+
+    await expect
+      .poll(async () => {
+        const basics =
+          (await readStore<BasicSessionRecord[]>(
+            serviceWorker,
+            "basicSessions"
+          )) ?? []
+        return basics.some((s) => s.title === "Work Session")
+      })
+      .toBe(true)
+
+    const basicsAfterCreate =
+      (await readStore<BasicSessionRecord[]>(serviceWorker, "basicSessions")) ??
+      []
+    const createdSession = basicsAfterCreate.find(
+      (s) => s.title === "Work Session"
+    )
+    expect(createdSession).toBeDefined()
+    const sessionId = createdSession!.id
+
+    await expect
+      .poll(async () => {
+        const opens =
+          (await readStore<OpenSessionRecord[]>(
+            serviceWorker,
+            "openSessions"
+          )) ?? []
+        return opens.some((s) => s.sessionId === sessionId)
+      })
+      .toBe(true)
+
+    await expect
+      .poll(async () => {
+        const tabs =
+          (await readStore<SessionTabsRecord[]>(
+            serviceWorker,
+            "sessionsTabs"
+          )) ?? []
+        return tabs.some((s) => s.sessionId === sessionId)
+      })
+      .toBe(true)
+
+    // Rename session
+    await sessionsPage.locator('button[title="Rename session"]').click()
+    const renameInput = sessionsPage.locator(".inline-title-editor input")
+    await renameInput.fill("Renamed Work")
+    await renameInput.press("Enter")
+
+    await expect(
+      sessionsPage.locator(".sidebar .session-name", {
+        hasText: "Renamed Work"
+      })
+    ).toBeVisible()
+    await expect
+      .poll(async () => {
+        const basics =
+          (await readStore<BasicSessionRecord[]>(
+            serviceWorker,
+            "basicSessions"
+          )) ?? []
+        return basics.find((s) => s.id === sessionId)?.title
+      })
+      .toBe("Renamed Work")
+
+    // Toggle Main pin on and off
+    await sessionsPage.locator('button[title="Pin as Main Session"]').click()
+    await expect
+      .poll(async () => {
+        const basics =
+          (await readStore<BasicSessionRecord[]>(
+            serviceWorker,
+            "basicSessions"
+          )) ?? []
+        return basics.find((s) => s.id === sessionId)?.main
+      })
+      .toBe(true)
+
+    await sessionsPage.locator('button[title="Unpin Main Session"]').click()
+    await expect
+      .poll(async () => {
+        const basics =
+          (await readStore<BasicSessionRecord[]>(
+            serviceWorker,
+            "basicSessions"
+          )) ?? []
+        return basics.find((s) => s.id === sessionId)?.main
+      })
+      .toBe(false)
+
+    // Delete session via toolbar and confirmation modal
+    await sessionsPage
+      .locator('.toolbar-container button[title="Delete Session"]')
+      .click()
+    await sessionsPage.locator(".delete-modal button.modal-btn.danger").click()
+
+    await expect(
+      sessionsPage.locator(".sidebar .session-name", {
+        hasText: "Renamed Work"
+      })
+    ).toHaveCount(0)
+    await expect
+      .poll(async () => {
+        const basics =
+          (await readStore<BasicSessionRecord[]>(
+            serviceWorker,
+            "basicSessions"
+          )) ?? []
+        return basics.some((s) => s.id === sessionId)
+      })
+      .toBe(false)
+  })
+
+  test("saves unsaved window, tracks live tabs, and respects Freeze/Unfreeze", async ({
+    context,
+    extensionId,
+    serviceWorker
+  }) => {
+    const tabA = await context.newPage()
+    await tabA.goto(dataUrl("Alpha Page"))
+    const tabB = await context.newPage()
+    await tabB.goto(dataUrl("Beta Page"))
+
+    const sessionsPage = await openExtensionPage(
+      context,
+      extensionId,
+      "tabs/sessions.html"
+    )
+
+    const saveBtn = sessionsPage
+      .locator('button[title="Save as Session"]')
+      .first()
+    await expect(saveBtn).toBeVisible()
+    await saveBtn.click()
+
+    await expect(
+      sessionsPage.locator(".tab-card .title", { hasText: "Alpha Page" })
+    ).toBeVisible()
+    await expect(
+      sessionsPage.locator(".tab-card .title", { hasText: "Beta Page" })
+    ).toBeVisible()
+
+    const opens =
+      (await readStore<OpenSessionRecord[]>(serviceWorker, "openSessions")) ??
+      []
+    expect(opens.length).toBe(1)
+    const { sessionId, windowId } = opens[0]
+
+    await expect
+      .poll(async () => {
+        const allTabs =
+          (await readStore<SessionTabsRecord[]>(
+            serviceWorker,
+            "sessionsTabs"
+          )) ?? []
+        const titles =
+          allTabs.find((s) => s.sessionId === sessionId)?.tabs.map((t) => t.title) ??
+          []
+        return titles.includes("Alpha Page") && titles.includes("Beta Page")
+      })
+      .toBe(true)
+
+    // Freeze session
+    const freezeBtn = sessionsPage.locator(
+      'button[title="Freeze Session (Prevent auto-updates)"]'
+    )
+    await freezeBtn.click()
+
+    const unfreezeBtn = sessionsPage.locator(
+      'button[title="Unfreeze Session (Auto-updates enabled)"]'
+    )
+    await expect(unfreezeBtn).toContainText("Frozen")
+
+    await expect
+      .poll(async () => {
+        const currentOpens =
+          (await readStore<OpenSessionRecord[]>(
+            serviceWorker,
+            "openSessions"
+          )) ?? []
+        return currentOpens.find((s) => s.sessionId === sessionId)?.freeze
+      })
+      .toBe(true)
+
+    // Add a tab while frozen — stored tabs must NOT include it
+    await createTabInWindow(serviceWorker, windowId, dataUrl("Gamma Frozen Tab"))
+    await sessionsPage.waitForTimeout(800)
+
+    const frozenTabsStore =
+      (await readStore<SessionTabsRecord[]>(serviceWorker, "sessionsTabs")) ?? []
+    const frozenTitles =
+      frozenTabsStore
+        .find((s) => s.sessionId === sessionId)
+        ?.tabs.map((t) => t.title) ?? []
+    expect(frozenTitles).not.toContain("Gamma Frozen Tab")
+
+    // Unfreeze — stored tabs and UI should sync Gamma Frozen Tab
+    await unfreezeBtn.click()
+
+    await expect
+      .poll(async () => {
+        const allTabs =
+          (await readStore<SessionTabsRecord[]>(
+            serviceWorker,
+            "sessionsTabs"
+          )) ?? []
+        const titles =
+          allTabs.find((s) => s.sessionId === sessionId)?.tabs.map((t) => t.title) ??
+          []
+        return titles.includes("Gamma Frozen Tab")
+      })
+      .toBe(true)
+
+    await expect(
+      sessionsPage.locator(".tab-card .title", { hasText: "Gamma Frozen Tab" })
+    ).toBeVisible()
+  })
+
+  test("coalesces rapid tab creation and closing without ghost tabs", async ({
+    context,
+    extensionId,
+    serviceWorker
+  }) => {
+    const sessionsPage = await openExtensionPage(
+      context,
+      extensionId,
+      "tabs/sessions.html"
+    )
+
+    const saveBtn = sessionsPage
+      .locator('button[title="Save as Session"]')
+      .first()
+    await expect(saveBtn).toBeVisible()
+    await saveBtn.click()
+
+    await expect
+      .poll(async () => {
+        const opens =
+          (await readStore<OpenSessionRecord[]>(
+            serviceWorker,
+            "openSessions"
+          )) ?? []
+        return opens.length
+      })
+      .toBe(1)
+
+    const opens =
+      (await readStore<OpenSessionRecord[]>(serviceWorker, "openSessions")) ??
+      []
+    const { sessionId, windowId } = opens[0]
+
+    const urls = Array.from({ length: 6 }, (_, i) =>
+      dataUrl(`Rapid Tab ${i + 1}`)
+    )
+
+    const createdTabIds = await serviceWorker.evaluate(
+      async ({ winId, tabUrls }) => {
+        const created = await Promise.all(
+          tabUrls.map((url) =>
+            chrome.tabs.create({ windowId: winId, url, active: false })
+          )
+        )
+        return created
+          .map((t) => t.id)
+          .filter((id): id is number => id !== undefined)
+      },
+      { winId: windowId, tabUrls: urls }
+    )
+    expect(createdTabIds).toHaveLength(6)
+
+    // Wait for all 6 rapid tabs to be captured in storage
+    await expect
+      .poll(async () => {
+        const allTabs =
+          (await readStore<SessionTabsRecord[]>(
+            serviceWorker,
+            "sessionsTabs"
+          )) ?? []
+        const sessionTabs =
+          allTabs.find((s) => s.sessionId === sessionId)?.tabs ?? []
+        return urls.every((url) =>
+          sessionTabs.some((t) => t.url === url)
+        )
+      })
+      .toBe(true)
+
+    // Rapidly close the first 4 tabs in parallel
+    const toCloseIds = createdTabIds.slice(0, 4)
+    const closedUrls = urls.slice(0, 4)
+    const remainingUrls = urls.slice(4)
+
+    await serviceWorker.evaluate(async (ids) => {
+      await Promise.all(ids.map((id) => chrome.tabs.remove(id)))
+    }, toCloseIds)
+
+    await expect
+      .poll(async () => {
+        const allTabs =
+          (await readStore<SessionTabsRecord[]>(
+            serviceWorker,
+            "sessionsTabs"
+          )) ?? []
+        const sessionTabs =
+          allTabs.find((s) => s.sessionId === sessionId)?.tabs ?? []
+        const noGhosts = closedUrls.every(
+          (url) => !sessionTabs.some((t) => t.url === url)
+        )
+        const keptRemaining = remainingUrls.every((url) =>
+          sessionTabs.some((t) => t.url === url)
+        )
+        return noGhosts && keptRemaining
+      })
+      .toBe(true)
+  })
+})
