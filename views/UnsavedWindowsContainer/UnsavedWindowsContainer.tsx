@@ -72,7 +72,22 @@ const UnsavedWindowsContainer = () => {
         unsavedWindows.map(async (win) => {
           try {
             const tabs = await chrome.tabs.query({ windowId: win.id })
-            const activeTab = tabs.find((t) => t.active) || tabs[0]
+            const contentTabs = tabs.filter((t) => {
+              const url = t.pendingUrl || t.url || ""
+              return (
+                url !== "" &&
+                !url.startsWith("about:blank") &&
+                !url.startsWith("chrome-extension://") &&
+                !url.startsWith("moz-extension://") &&
+                !url.startsWith("chrome://newtab") &&
+                !url.startsWith("about:newtab")
+              )
+            })
+            const activeTab =
+              contentTabs.find((t) => t.active) ||
+              contentTabs[0] ||
+              tabs.find((t) => t.active) ||
+              tabs[0]
             next[win.id] = {
               activeTitle: activeTab?.title || activeTab?.url || "",
               tabCount: tabs.length || win.tabsCount

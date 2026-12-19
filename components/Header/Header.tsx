@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   MdArrowBack,
   MdHistory,
@@ -64,7 +65,7 @@ const Header = ({ headerButtonPath = "/" }: { headerButtonPath?: Path }) => {
   const isTopLevel = TOP_LEVEL_PATHS.has(location.pathname)
   const subpage = getSubpageInfo(location.pathname, headerButtonPath)
 
-  const navItems: { path: Path; label: string; icon: JSX.Element }[] = [
+  const navItems: { path: Path; label: string; icon: ReactNode }[] = [
     { path: "/", label: "Sessions", icon: <MdLayers /> },
     { path: "/backups", label: "Backups", icon: <MdHistory /> },
     { path: "/settings", label: "Settings", icon: <MdTune /> }
