@@ -179,4 +179,75 @@ test.describe("Popup UX and discoverability", () => {
       })
       .toBe(true)
   })
+
+  test("reorders saved sessions via drag handle and persists order", async ({
+    context,
+    extensionId,
+    serviceWorker
+  }) => {
+    const popup = await openExtensionPage(context, extensionId, "popup.html")
+
+    // Create two sessions via popup UI
+    for (const title of ["First Session", "Second Session"]) {
+      await popup.locator("button.new-session-button").click()
+      const input = popup.locator('input[name="session-title-input"]')
+      await input.fill(title)
+      await input.press("Enter")
+      await expect(
+        popup.locator(".session .title", { hasText: title })
+      ).toBeVisible()
+    }
+
+    await expect
+      .poll(async () => {
+        const basics =
+          (await readStore<BasicSessionRecord[]>(
+            serviceWorker,
+            "basicSessions"
+          )) ?? []
+        return basics.map((s) => s.title)
+      })
+      .toEqual(["Second Session", "First Session"])
+
+    await popup.bringToFront()
+    await expect(popup.locator(".status-chip.open")).toHaveCount(2)
+    await popup.waitForTimeout(250)
+
+    const firstHandle = popup.locator(".session").nth(0).locator(".drag-handle")
+    const secondCard = popup.locator(".session").nth(1)
+
+    const startBox = await firstHandle.boundingBox()
+    const targetBox = await secondCard.boundingBox()
+    expect(startBox).not.toBeNull()
+    expect(targetBox).not.toBeNull()
+
+    await popup.mouse.move(
+      startBox!.x + startBox!.width / 2,
+      startBox!.y + startBox!.height / 2
+    )
+    await popup.mouse.down()
+    await popup.mouse.move(
+      startBox!.x + startBox!.width / 2,
+      targetBox!.y + targetBox!.height + 8,
+      { steps: 12 }
+    )
+    await popup.mouse.up()
+
+    await expect
+      .poll(async () => {
+        return await popup.locator(".session .title").allTextContents()
+      })
+      .toEqual(["First Session", "Second Session"])
+
+    await expect
+      .poll(async () => {
+        const basics =
+          (await readStore<BasicSessionRecord[]>(
+            serviceWorker,
+            "basicSessions"
+          )) ?? []
+        return basics.map((s) => s.title)
+      })
+      .toEqual(["First Session", "Second Session"])
+  })
 })

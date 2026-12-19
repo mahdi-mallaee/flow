@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from "react"
+import { useEffect, useRef, useState, type MouseEvent } from "react"
 import { MdAdd, MdClose, MdDone, MdLayers } from "react-icons/md"
 import actions from "~actions"
 import { ReorderItem, ReorderList } from "~components/ReorderList/Reorder"
@@ -18,6 +18,36 @@ const SessionsContainer = () => {
 
   const settings = useSettings()
   const sessions = useSessions()
+  const [orderedSessions, setOrderedSessions] = useState<Session[]>(sessions)
+  const isDraggingRef = useRef(false)
+  const hasReorderedRef = useRef(false)
+  const latestOrderRef = useRef<Session[]>(sessions)
+
+  useEffect(() => {
+    if (!isDraggingRef.current) {
+      setOrderedSessions(sessions)
+      latestOrderRef.current = sessions
+    }
+  }, [sessions])
+
+  const handleLiveReorder = (nextOrder: Session[]) => {
+    hasReorderedRef.current = true
+    latestOrderRef.current = nextOrder
+    setOrderedSessions(nextOrder)
+  }
+
+  const handleDragStart = () => {
+    isDraggingRef.current = true
+    hasReorderedRef.current = false
+  }
+
+  const handleDragEnd = async () => {
+    isDraggingRef.current = false
+    if (hasReorderedRef.current) {
+      hasReorderedRef.current = false
+      await store.sessions.setAll(latestOrderRef.current)
+    }
+  }
 
   const mainButtonClickHandler = (id: string) => {
     const session = sessions.find((s) => s.id === id)
@@ -221,14 +251,16 @@ const SessionsContainer = () => {
             </div>
           ) : (
             <ReorderList
-              items={sessions}
-              onReorder={async (items) => {
-                await store.sessions.setAll(items)
-              }}
-              scrollRef={scrollRef}
+              items={orderedSessions}
+              onReorder={handleLiveReorder}
             >
-              {sessions.map((session) => (
-                <ReorderItem key={session.id} id={session.id}>
+              {orderedSessions.map((session) => (
+                <ReorderItem
+                  key={session.id}
+                  value={session}
+                  onDragStart={handleDragStart}
+                  onDragEnd={handleDragEnd}
+                >
                   <SessionCard
                     session={session}
                     sessionClickHandler={sessionClickHandler}

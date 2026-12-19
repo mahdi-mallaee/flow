@@ -1,9 +1,7 @@
-.reorder-list {
-  height: 100%;
-  position: relative;
-}
-
 .reorder-list-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -11,14 +9,23 @@
 }
 
 .reorder-item {
+  list-style: none;
   width: 100%;
-  height: auto;
+  position: relative;
+  z-index: 1;
 
   &.drag {
-    .reorder-item-draggable {
-      width: 100%;
-      position: absolute;
-      z-index: 20;
+    z-index: 30;
+
+    .session {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-color);
     }
   }
+}
+
+.drag-controller {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
