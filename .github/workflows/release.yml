@@ -1,0 +1,161 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create release as draft
+        type: boolean
+        default: false
+      prerelease:
+        description: Mark release as pre-release
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Resolve version and validate tag
+        id: meta
+        shell: bash
+        env:
+          INPUT_DRAFT: ${{ inputs.draft }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+            TAG_VERSION="${TAG#v}"
+            TAG_BASE="${TAG_VERSION%%-*}"
+            if [ "$TAG_BASE" != "$PKG_VERSION" ]; then
+              echo "::error::Tag $TAG (base version $TAG_BASE) does not match package.json version ($PKG_VERSION)."
+              exit 1
+            fi
+            if [[ "$TAG_VERSION" == *-* ]]; then
+              IS_PRERELEASE="true"
+            else
+              IS_PRERELEASE="false"
+            fi
+            IS_DRAFT="false"
+          else
+            TAG="v${PKG_VERSION}"
+            IS_PRERELEASE="${INPUT_PRERELEASE:-false}"
+            IS_DRAFT="${INPUT_DRAFT:-false}"
+          fi
+
+          {
+            echo "version=${PKG_VERSION}"
+            echo "tag=${TAG}"
+            echo "is_prerelease=${IS_PRERELEASE}"
+            echo "is_draft=${IS_DRAFT}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and package Chrome MV3
+        run: |
+          pnpm build
+          pnpm package
+
+      - name: Build and package Firefox MV3
+        run: |
+          pnpm firefox
+          pnpm package:firefox
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright Chromium (cache miss)
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Playwright Chromium OS dependencies (cache hit)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
+      - name: Run E2E tests
+        run: pnpm test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Prepare versioned release assets
+        shell: bash
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp build/chrome-mv3-prod.zip "release-assets/flow-${TAG}-chrome-mv3.zip"
+          cp build/firefox-mv3-prod.zip "release-assets/flow-${TAG}-firefox-mv3.zip"
+          (cd release-assets && sha256sum *.zip > SHA256SUMS.txt)
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.meta.outputs.tag }}
+          path: release-assets/
+          retention-days: 30
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          IS_DRAFT: ${{ steps.meta.outputs.is_draft }}
+          IS_PRERELEASE: ${{ steps.meta.outputs.is_prerelease }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; updating assets..."
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            FLAGS=(--title "Flow ${TAG}" --generate-notes)
+            if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+              FLAGS+=(--target "$GITHUB_SHA")
+            fi
+            if [ "$IS_DRAFT" = "true" ]; then
+              FLAGS+=(--draft)
+            fi
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              FLAGS+=(--prerelease)
+            fi
+            gh release create "$TAG" release-assets/* "${FLAGS[@]}"
+          fi
