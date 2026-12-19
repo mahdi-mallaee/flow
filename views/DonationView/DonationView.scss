@@ -1,13 +1,21 @@
-.donation-view .container {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
-  .wallet-address {
+.donation-view {
+  .wallet-name-row {
     display: flex;
-    flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .preferred-pill {
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-soft);
+    color: var(--on-surface-color);
+  }
+
+  .wallet-preview {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
   }
 }

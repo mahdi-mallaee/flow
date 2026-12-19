@@ -1,14 +1,15 @@
-import ThemeProvider from "~components/ThemeProvider"
-import './unsavedAlert.scss'
-import Logo from "~components/Logo"
 import { useEffect, useState } from "react"
+import { MdCheckCircleOutline, MdErrorOutline } from "react-icons/md"
 import actions from "~actions"
-import store from "~store"
+import Logo from "~components/Logo"
+import ThemeProvider from "~components/ThemeProvider"
 import { logger } from "~utils/logger"
+import "./unsavedAlert.scss"
+
+type AlertUIState = "default" | "saved-session" | "error"
 
 const UnsavedAlert = () => {
-  type state = 'default' | 'saved-session' | 'error'
-  const [UIState, setUIState] = useState<state>('default')
+  const [uiState, setUiState] = useState<AlertUIState>("default")
 
   const openMainPopup = async () => {
     await actions.background.syncActionBehavior()
@@ -19,59 +20,89 @@ const UnsavedAlert = () => {
     const windowId = (await chrome.windows.getCurrent()).id
     const checkLimit = await actions.session.checkNumberLimit()
     if (!checkLimit) {
-      setUIState('error')
-      setTimeout(() => { openMainPopup() }, 6000)
+      setUiState("error")
+      setTimeout(() => {
+        openMainPopup()
+      }, 6000)
       return
     }
-    const result = await actions.session.create({ windowId: windowId })
+    const result = await actions.session.create({ windowId })
     if (!result) {
       logger.error("Session creation failed")
-      setTimeout(() => { openMainPopup() }, 6000)
-      setUIState('error')
+      setTimeout(() => {
+        openMainPopup()
+      }, 6000)
+      setUiState("error")
       return
     }
 
-    setUIState('saved-session')
-    setTimeout(() => { window.close() }, 3000)
+    setUiState("saved-session")
+    setTimeout(() => {
+      window.close()
+    }, 3000)
 
     actions.window.refreshUnsavedWindows()
     actions.session.refreshOpenSessions()
   }
 
+  const dismissHandler = async () => {
+    await actions.background.syncActionBehavior()
+    window.close()
+  }
+
   useEffect(() => {
-    setTimeout(async () => {
+    const timer = setTimeout(async () => {
       await actions.background.syncActionBehavior()
       window.close()
     }, 10000)
+    return () => clearTimeout(timer)
   }, [])
 
-  const getUIState = () => {
-    switch (UIState) {
-      case 'default':
+  const renderContent = () => {
+    switch (uiState) {
+      case "saved-session":
         return (
-          <div className="default-state">
-            <div>This window is not saved, you may want to catch it!</div>
-            <div className="buttons">
-              <div className="close-alert" onClick={async () => {
-                await actions.background.syncActionBehavior()
-                window.close()
-              }}>No, Thanks</div>
-              <div className="save-session" onClick={saveSessionHandler}>Yes, Please</div>
+          <div className="state-card success">
+            <MdCheckCircleOutline className="state-icon" aria-hidden="true" />
+            <div className="state-title">Session saved</div>
+            <div className="state-desc">
+              You can now find this window in your sessions list.
             </div>
           </div>
         )
-      case 'saved-session':
+      case "error":
         return (
-          <div className="saved-session-state">
-            <div>Session is now saved.</div>
-            <div>You can see it in sessions list.</div>
+          <div className="state-card error">
+            <MdErrorOutline className="state-icon" aria-hidden="true" />
+            <div className="state-title">Could not save session</div>
+            <div className="state-desc">
+              Try saving it manually from the Flow popup.
+            </div>
           </div>
         )
-      case 'error':
+      default:
         return (
-          <div className="error-state">
-            <div>Could not save the session for some reason!</div>
-            <div>You can do it manually in extension popup.</div>
+          <div className="default-state">
+            <div className="prompt-text">
+              This window isn&apos;t saved yet. Save it as a session to keep
+              your tabs organized?
+            </div>
+            <div className="buttons">
+              <button
+                type="button"
+                className="alert-btn secondary"
+                onClick={dismissHandler}
+              >
+                Dismiss
+              </button>
+              <button
+                type="button"
+                className="alert-btn primary"
+                onClick={saveSessionHandler}
+              >
+                Save Session
+              </button>
+            </div>
           </div>
         )
     }
@@ -82,11 +113,10 @@ const UnsavedAlert = () => {
       <div className="unsaved-alert">
         <div className="logo-container">
           <Logo />
-          Flow - Tab Manager
+          <span className="brand-name">Flow</span>
+          <span className="brand-sub">Tab Manager</span>
         </div>
-        {
-          getUIState()
-        }
+        {renderContent()}
       </div>
     </ThemeProvider>
   )
