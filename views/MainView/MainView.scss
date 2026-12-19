@@ -6,7 +6,7 @@
   overflow: hidden;
 
   .popup-search-wrap {
-    padding: 6px 10px 4px;
+    padding: 8px 12px 6px;
     flex-shrink: 0;
 
     .popup-searchbar {
@@ -83,6 +83,7 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    padding-bottom: 12px;
+    gap: 6px;
+    padding-bottom: 14px;
   }
 }

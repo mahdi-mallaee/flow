@@ -1,8 +1,8 @@
 .sessions-container {
   display: flex;
   flex-direction: column;
-  padding: 6px 10px 0;
-  gap: 5px;
+  padding: 6px 12px 0;
+  gap: 7px;
   flex: 1;
 
   .section-header {
@@ -53,7 +53,7 @@
   .sessions {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 8px;
   }
 
   .new-session-button {

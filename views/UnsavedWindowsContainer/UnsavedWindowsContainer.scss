@@ -1,8 +1,8 @@
 .unsaved-windows-container {
   display: flex;
   flex-direction: column;
-  padding: 4px 10px 2px;
-  gap: 4px;
+  padding: 4px 12px 4px;
+  gap: 6px;
   flex-shrink: 0;
 
   .section-header {
@@ -33,14 +33,14 @@
   .unsaved-windows {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
   }
 
   .unsaved-window {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 8px;
+    padding: 8px 10px;
     border-radius: var(--radius-sm);
     background-color: var(--surface-color);
     border: 1px solid var(--outline-color);

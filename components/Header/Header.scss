@@ -9,7 +9,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 10px 4px;
+    padding: 6px 12px 4px;
     height: 40px;
     gap: 8px;
 
@@ -87,7 +87,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
-    padding: 0 10px 6px;
+    padding: 0 12px 6px;
 
     .nav-tab {
       appearance: none;
@@ -130,7 +130,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 10px 6px;
+    padding: 0 12px 6px;
     gap: 8px;
 
     .back-link-btn {
