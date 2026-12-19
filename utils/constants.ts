@@ -27,7 +27,7 @@ export const COLOR_CODES = {
 }
 
 export const TAB_GROUP_COLORS: {
-  name: chrome.tabGroups.Color
+  name: chrome.tabGroups.Color | `${chrome.tabGroups.Color}`
   hex: string
   label: string
 }[] = [

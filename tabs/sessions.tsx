@@ -227,7 +227,7 @@ const SessionsTabPage = () => {
     color
   }: {
     title: string
-    color: chrome.tabGroups.Color
+    color: TabGroup["color"]
   }) => {
     if (!selectedSession) return
 
@@ -250,7 +250,7 @@ const SessionsTabPage = () => {
 
             await chrome.tabGroups.update(newGroupId, {
               title: title || "New Group",
-              color
+              color: color as chrome.tabGroups.Color
             })
             await actions.session.refreshGroups()
             await actions.session.refreshTabs()
@@ -318,7 +318,7 @@ const SessionsTabPage = () => {
         try {
           await chrome.tabGroups.update(targetGroup.id, {
             title: title || "Unnamed Group",
-            color
+            color: color as chrome.tabGroups.Color
           })
           await actions.session.refreshGroups()
         } catch (err) {

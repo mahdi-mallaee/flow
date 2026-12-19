@@ -18,7 +18,7 @@ interface GroupModalProps {
   selectedTabsCount?: number
   onSave: (data: {
     title: string
-    color: chrome.tabGroups.Color
+    color: TabGroup["color"]
   }) => Promise<void> | void
   onUngroup?: () => Promise<void> | void
   onDeleteGroupAndTabs?: () => Promise<void> | void
@@ -35,7 +35,7 @@ const GroupModal = ({
   onDeleteGroupAndTabs
 }: GroupModalProps) => {
   const [title, setTitle] = useState("")
-  const [color, setColor] = useState<chrome.tabGroups.Color>("blue")
+  const [color, setColor] = useState<TabGroup["color"]>("blue")
   const [confirmAction, setConfirmAction] = useState<
     "none" | "ungroup" | "delete"
   >("none")
@@ -44,7 +44,7 @@ const GroupModal = ({
   useEffect(() => {
     if (isOpen) {
       setTitle(initialGroup?.title || "")
-      setColor((initialGroup?.color as chrome.tabGroups.Color) || "blue")
+      setColor(initialGroup?.color || "blue")
       setConfirmAction("none")
       setLoading(false)
     }
