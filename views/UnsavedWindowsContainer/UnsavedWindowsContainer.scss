@@ -1,75 +1,155 @@
 .unsaved-windows-container {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  max-height: 160px;
-  padding-bottom: 6px;
+  padding: 6px 12px 4px;
+  gap: 6px;
+  flex-shrink: 0;
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 2px;
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-background-variant-color);
+    }
+
+    .section-count {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-subtle);
+      color: var(--on-background-variant-color);
+    }
+  }
 
   .unsaved-windows {
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 
   .unsaved-window {
-    padding-left: 1px;
-    cursor: default;
-    flex-shrink: 0;
-    transition: background-color 0.13s ease-in;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 0 8px;
-    border-bottom: 1px solid #E8E8E8;
-    height: 40px;
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-color);
+    border: 1px solid var(--outline-color);
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
+    transition: border-color var(--transition-fast),
+      background-color var(--transition-fast), box-shadow var(--transition-fast);
 
-    &.current {
-      border-left: 3px solid #e87100 !important;
+    &:hover {
+      border-color: var(--outline-strong);
+      box-shadow: var(--shadow-sm);
     }
 
-    .title {
-      flex-grow: 1;
-      white-space: nowrap;
-      text-align: start;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: 11px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
+    &.current {
+      border-color: color-mix(in oklab, var(--primary-color) 65%, var(--outline-color));
+      background-color: color-mix(in oklab, var(--primary-color) 7%, var(--surface-color));
+    }
 
-      .tabs-count {
-        border: 1px solid var(--outline-color);
-        border-radius: 4px;
-        width: 22px;
-        height: 22px;
+    .window-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-subtle);
+      color: var(--on-background-variant-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      svg {
+        width: 17px;
+        height: 17px;
+      }
+    }
+
+    &.current .window-icon {
+      background-color: var(--primary-soft);
+      color: var(--on-surface-color);
+    }
+
+    .window-details {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      .window-title-row {
         display: flex;
-        background-color: var(--surface-color);
-        justify-content: center;
         align-items: center;
-        font-size: 10px;
-        font-weight: 700;
+        gap: 6px;
+
+        .window-label {
+          font-size: 12.5px;
+          font-weight: 600;
+          color: var(--on-surface-color);
+          white-space: nowrap;
+        }
+
+        .tabs-pill {
+          font-size: 10px;
+          font-weight: 600;
+          padding: 1px 6px;
+          border-radius: var(--radius-pill);
+          background-color: var(--surface-subtle);
+          color: var(--on-background-variant-color);
+          white-space: nowrap;
+        }
+      }
+
+      .window-subtitle {
+        font-size: 11px;
+        color: var(--on-background-variant-color);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
     }
 
     .add-as-session-button {
-      display: flex;
+      appearance: none;
+      display: inline-flex;
       align-items: center;
-      padding: 6px 8px;
-      font-weight: 700;
-      border-radius: 4px;
+      gap: 3px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background-color: var(--primary-color);
+      color: var(--on-primary-color);
+      font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast),
+        transform var(--transition-fast);
 
       svg {
-        width: 14px;
-        height: 14px;
+        width: 15px;
+        height: 15px;
       }
 
       &:hover {
-        background-color: var(--icon-button-hover);
+        background-color: var(--primary-hover);
       }
-    }
 
-    &:last-child {
-      border: none;
+      &:active {
+        transform: scale(0.96);
+      }
     }
   }
 }

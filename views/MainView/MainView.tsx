@@ -1,30 +1,55 @@
-import { useState } from "react";
-import { MdSearch } from "react-icons/md";
-import Header from "~components/Header";
-import SearchView from "~views/SearchView";
-import SessionsContainer from "~views/SessionsContainer";
-import UnsavedWindowsContainer from "~views/UnsavedWindowsContainer";
+import { useState } from "react"
+import { MdClose, MdSearch } from "react-icons/md"
+import Header from "~components/Header"
+import SearchView from "~views/SearchView"
+import SessionsContainer from "~views/SessionsContainer"
+import UnsavedWindowsContainer from "~views/UnsavedWindowsContainer"
+import "./MainView.scss"
 
 export default function MainView() {
-
-  const [showSearchView, setShowSearchView] = useState(false)
-
+  const [searchQuery, setSearchQuery] = useState("")
 
   return (
-    <>
+    <div className="main-tab-view">
       <Header headerButtonPath="/settings" />
-      {showSearchView ?
-        <SearchView setShowSearchView={setShowSearchView} />
-        :
-        <>
-          <div className='view-title session-title'>
-            Sessions
-            <MdSearch onClick={() => setShowSearchView(true)}></MdSearch>
-          </div>
-          <SessionsContainer />
+
+      <div className="popup-search-wrap">
+        <div className="popup-searchbar">
+          <MdSearch className="search-icon" aria-hidden="true" />
+          <input
+            type="text"
+            value={searchQuery}
+            placeholder="Search sessions & tabs..."
+            aria-label="Search sessions and tabs"
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && searchQuery) {
+                setSearchQuery("")
+              }
+            }}
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              className="clear-search-btn"
+              title="Clear search"
+              aria-label="Clear search"
+              onClick={() => setSearchQuery("")}
+            >
+              <MdClose />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {searchQuery.trim() ? (
+        <SearchView searchQuery={searchQuery} />
+      ) : (
+        <div className="main-scroll-body">
           <UnsavedWindowsContainer />
-        </>
-      }
-    </>
+          <SessionsContainer />
+        </div>
+      )}
+    </div>
   )
 }

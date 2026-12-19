@@ -1,86 +1,135 @@
-import { MdClose, MdSearch } from "react-icons/md"
 import { useEffect, useMemo, useState } from "react"
-import useSessions from "~hooks/useSessions"
-import './SearchView.scss'
-import type { Tab } from "~utils/types"
+import { MdOpenInNew, MdSearchOff } from "react-icons/md"
 import actions from "~actions"
 import TabItem from "~components/TabItem"
+import useSessions from "~hooks/useSessions"
+import type { Session, Tab } from "~utils/types"
+import "./SearchView.scss"
 
-const SearchView = ({ setShowSearchView }: { setShowSearchView: React.Dispatch<React.SetStateAction<boolean>> }) => {
-  const [searchInput, setSearchInput] = useState('')
+const SearchView = ({ searchQuery }: { searchQuery: string }) => {
   const sessions = useSessions()
-
-  const [debouncedSearchInput, setDebouncedSearchInput] = useState(searchInput)
+  const [debouncedQuery, setDebouncedQuery] = useState(searchQuery)
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      setDebouncedSearchInput(searchInput)
-    }, 200)
+      setDebouncedQuery(searchQuery)
+    }, 120)
 
-    return () => {
-      clearTimeout(handler)
-    }
-  }, [searchInput])
+    return () => clearTimeout(handler)
+  }, [searchQuery])
 
-  const tabClickHandler = async (tab: Tab) => {
-    const session = sessions.find(s => s.tabs.some(t => t.id === tab.id))
-    if (!session) return
-    if (session.isOpen) {
-      chrome.windows.update(tab.windowId, { focused: true })
-      chrome.tabs.update(tab.id, { active: true })
+  const normalizedQuery = debouncedQuery.trim().toLowerCase()
+
+  const matchingSessions = useMemo(() => {
+    if (!normalizedQuery) return []
+    return sessions.filter((s) =>
+      s.title.toLowerCase().includes(normalizedQuery)
+    )
+  }, [normalizedQuery, sessions])
+
+  const matchingTabsBySession = useMemo(() => {
+    if (!normalizedQuery) return []
+    return sessions
+      .map((session) => ({
+        session,
+        tabs: session.tabs.filter(
+          (tab) =>
+            (tab.title
+              ? tab.title.toLowerCase().includes(normalizedQuery)
+              : false) ||
+            (tab.url ? tab.url.toLowerCase().includes(normalizedQuery) : false)
+        )
+      }))
+      .filter((entry) => entry.tabs.length > 0)
+  }, [normalizedQuery, sessions])
+
+  const sessionClickHandler = async (session: Session) => {
+    if (session.isOpen && actions.window.checkId(session.windowId)) {
+      await chrome.windows.update(session.windowId, { focused: true })
     } else {
-      const windowId = await actions.message.openSession({ sessionId: session.id, exludedTabIndex: tab.index })
-      chrome.windows.update(windowId, { focused: true })
-      const tabs = await actions.window.getTabs(windowId)
-      if (tabs[tab.index]) {
-        await chrome.tabs.update(tabs[tab.index].id, { active: true })
+      const windowId = (await chrome.windows.getCurrent()).id
+      await actions.session.open(session.id, false, windowId)
+    }
+  }
+
+  const tabClickHandler = async (session: Session, tab: Tab) => {
+    if (session.isOpen && actions.window.checkId(tab.windowId)) {
+      await chrome.windows.update(tab.windowId, { focused: true })
+      await chrome.tabs.update(tab.id, { active: true })
+    } else {
+      const windowId = await actions.message.openSession({
+        sessionId: session.id,
+        exludedTabIndex: tab.index
+      })
+      if (actions.window.checkId(windowId)) {
+        await chrome.windows.update(windowId, { focused: true })
+        const tabs = await actions.window.getTabs(windowId)
+        if (tabs[tab.index]) {
+          await chrome.tabs.update(tabs[tab.index].id, { active: true })
+        }
       }
     }
   }
 
-  const searchResults = useMemo(() => {
-    if (debouncedSearchInput.trim()) {
-      return sessions.map(session => {
-        return {
-          ...session,
-          tabs: session.tabs.filter(tab =>
-            (tab.title ? tab.title.toLowerCase().includes(debouncedSearchInput.toLowerCase()) : false) ||
-            (tab.url ? tab.url.toLowerCase().includes(debouncedSearchInput.toLowerCase()) : false))
-        }
-      }).filter(session => session.tabs.length > 0)
-    } else {
-      return []
-    }
-  }, [debouncedSearchInput, sessions])
+  const hasResults =
+    matchingSessions.length > 0 || matchingTabsBySession.length > 0
 
   return (
     <div className="search-view">
-      <div className='view-title session-title '>
-        <MdSearch />
-        <input placeholder="Search for title or url ..." onChange={e => setSearchInput(e.target.value)} autoFocus />
-        <MdClose onClick={() => setShowSearchView(false)} />
-      </div>
-      {searchResults.length > 0 ?
+      {hasResults ? (
         <div className="search-items-container">
-          {searchResults.map((session) => (
-            <div className="search-item" key={session.id} >
-              <div className="search-session">{session.title}</div>
+          {matchingSessions.length > 0 && (
+            <div className="search-group">
+              <div className="search-group-label">
+                Sessions ({matchingSessions.length})
+              </div>
+              <div className="search-card-list">
+                {matchingSessions.map((session) => (
+                  <button
+                    key={session.id}
+                    type="button"
+                    className="search-session-row"
+                    onClick={() => sessionClickHandler(session)}
+                  >
+                    <span className={`tabs-count color-${session.colorCode}`}>
+                      {session.tabs.length <= 99 ? session.tabs.length : "99+"}
+                    </span>
+                    <span className="session-name">{session.title}</span>
+                    <MdOpenInNew className="open-icon" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {matchingTabsBySession.map(({ session, tabs }) => (
+            <div className="search-group" key={session.id}>
+              <div className="search-group-label">
+                <span className={`dot color-${session.colorCode}`} />
+                <span className="label-title">{session.title}</span>
+                <span className="label-count">{tabs.length}</span>
+              </div>
               <div className="search-tabs">
-                {session.tabs.map(tab => (
+                {tabs.map((tab) => (
                   <TabItem
                     key={tab.id}
                     tab={tab}
-                    onClick={() => tabClickHandler(tab)} />
+                    onClick={() => tabClickHandler(session, tab)}
+                  />
                 ))}
               </div>
             </div>
           ))}
         </div>
-        :
-        (debouncedSearchInput.trim() !== '' ? (
-          <div className="not-found">Could not find anything!</div>
-        ) : null)
-      }
+      ) : (
+        <div className="not-found">
+          <MdSearchOff className="empty-icon" aria-hidden="true" />
+          <div className="empty-title">No matching sessions or tabs</div>
+          <div className="empty-desc">
+            Try a different title or URL keyword.
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,56 +1,146 @@
 .search-view {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
 
-  .not-found {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    margin-top: 32px;
-  }
-
-  .view-title {
-    flex-shrink: 0;
-
-    input {
-      flex-grow: 1;
-      border: none;
-      outline: none;
-      background-color: var(--surface-color);
-      color: var(--on-surface-color);
-      padding: 4px 0;
-    }
-  }
-
   .search-items-container {
-    overflow-y: scroll;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 12px;
+    padding: 4px 12px 14px;
 
-    .search-item {
+    .search-group {
       display: flex;
       flex-direction: column;
+      gap: 6px;
 
-      .search-session {
-        border-top: 1px solid var(--outline-color);
-        border-bottom: 1px solid var(--outline-color);
-        padding: 4px 8px;
-        font-size: 14px;
-      }
+      .search-group-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--on-background-variant-color);
+        padding: 0 2px;
 
-      &:first-child {
-        .search-session {
-          border-top: none;
+        .dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          flex-shrink: 0;
+        }
+
+        .label-title {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .label-count {
+          margin-inline-start: auto;
+          font-size: 10px;
+          padding: 1px 6px;
+          border-radius: var(--radius-pill);
+          background-color: var(--surface-subtle);
+          color: var(--on-background-variant-color);
         }
       }
 
+      .search-card-list,
       .search-tabs {
         display: flex;
         flex-direction: column;
+        background-color: var(--surface-color);
+        border: 1px solid var(--outline-color);
+        border-radius: var(--radius-md);
+        overflow: hidden;
       }
+
+      .search-session-row {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--on-surface-color);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 10px;
+        cursor: pointer;
+        text-align: start;
+        transition: background-color var(--transition-fast);
+
+        &:not(:last-child) {
+          border-bottom: 1px solid var(--outline-color);
+        }
+
+        &:hover {
+          background-color: var(--background-hover-color);
+        }
+
+        .tabs-count {
+          flex-shrink: 0;
+          width: 24px;
+          height: 24px;
+          border-radius: var(--radius-sm);
+          color: var(--tab-indicator-color);
+          font-size: 11px;
+          font-weight: 700;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .session-name {
+          flex: 1;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          font-size: 13px;
+          font-weight: 500;
+        }
+
+        .open-icon {
+          width: 15px;
+          height: 15px;
+          color: var(--on-background-variant-color);
+          flex-shrink: 0;
+        }
+      }
+    }
+  }
+
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    gap: 6px;
+    color: var(--on-background-variant-color);
+
+    .empty-icon {
+      width: 32px;
+      height: 32px;
+      opacity: 0.65;
+      margin-bottom: 4px;
+    }
+
+    .empty-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--on-background-color);
+    }
+
+    .empty-desc {
+      font-size: 12px;
     }
   }
 }

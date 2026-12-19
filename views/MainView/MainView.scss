@@ -1,0 +1,88 @@
+.main-tab-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+
+  .popup-search-wrap {
+    padding: 10px 12px 6px;
+    flex-shrink: 0;
+
+    .popup-searchbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-color);
+      border: 1px solid var(--outline-color);
+      box-shadow: var(--shadow-xs);
+      transition: border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+
+      &:focus-within {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px var(--primary-soft);
+      }
+
+      .search-icon {
+        width: 17px;
+        height: 17px;
+        color: var(--on-background-variant-color);
+        flex-shrink: 0;
+      }
+
+      input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--on-background-color);
+        font-size: 12.5px;
+
+        &::placeholder {
+          color: var(--on-background-disabled-color);
+        }
+      }
+
+      .clear-search-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--on-background-variant-color);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: var(--radius-xs);
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color var(--transition-fast),
+          color var(--transition-fast);
+
+        svg {
+          width: 15px;
+          height: 15px;
+        }
+
+        &:hover {
+          background-color: var(--background-hover-color);
+          color: var(--on-background-color);
+        }
+      }
+    }
+  }
+
+  .main-scroll-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 12px;
+  }
+}
