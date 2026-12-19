@@ -5,13 +5,13 @@
   background-color: var(--surface-color);
   color: var(--on-surface-color);
   border: 1px solid var(--outline-color);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: 10px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-popover);
   z-index: 50;
   backdrop-filter: blur(8px);
   animation: slideUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);

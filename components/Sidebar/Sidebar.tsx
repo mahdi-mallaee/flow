@@ -38,6 +38,9 @@ const Sidebar = ({
   const [isCreating, setIsCreating] = useState(false)
   const [newTitle, setNewTitle] = useState("")
   const [currentWindowId, setCurrentWindowId] = useState<number>(-1)
+  const [windowPreviews, setWindowPreviews] = useState<
+    Record<number, { activeTitle: string; tabCount: number }>
+  >({})
 
   const [unsavedWindows = []] = useStorage<UnsavedWindow[]>(
     {
@@ -46,6 +49,40 @@ const Sidebar = ({
     },
     []
   )
+
+  useEffect(() => {
+    let cancelled = false
+    const loadPreviews = async () => {
+      const next: Record<number, { activeTitle: string; tabCount: number }> = {}
+      await Promise.all(
+        unsavedWindows.map(async (win) => {
+          try {
+            const tabs = await chrome.tabs.query({ windowId: win.id })
+            const activeTab = tabs.find((t) => t.active) || tabs[0]
+            next[win.id] = {
+              activeTitle: activeTab?.title || activeTab?.url || "",
+              tabCount: tabs.length || win.tabsCount
+            }
+          } catch {
+            next[win.id] = { activeTitle: "", tabCount: win.tabsCount }
+          }
+        })
+      )
+      if (!cancelled) {
+        setWindowPreviews(next)
+      }
+    }
+
+    if (unsavedWindows.length > 0) {
+      loadPreviews()
+    } else {
+      setWindowPreviews({})
+    }
+
+    return () => {
+      cancelled = true
+    }
+  }, [unsavedWindows])
 
   useEffect(() => {
     chrome.windows.getCurrent().then((win) => {
@@ -249,6 +286,10 @@ const Sidebar = ({
           <div className="unsaved-container">
             {unsavedWindows.map((win) => {
               const isCurrent = win.id === currentWindowId
+              const preview = windowPreviews[win.id]
+              const count = preview?.tabCount ?? win.tabsCount
+              const subtitle =
+                preview?.activeTitle || "Click + to save as a session"
               return (
                 <div
                   key={win.id}
@@ -256,23 +297,29 @@ const Sidebar = ({
                   onClick={() => handleFocusWindow(win.id)}
                   title={
                     isCurrent
-                      ? `Window #${win.id} (Current - click to focus)`
-                      : `Window #${win.id} (Click to focus)`
+                      ? "Current window (click to focus)"
+                      : "Unsaved window (click to focus)"
                   }
                 >
                   <div className="tabs-count">
-                    {win.tabsCount <= 99 ? win.tabsCount : "99+"}
+                    {count <= 99 ? count : "99+"}
                   </div>
 
                   <div className="window-info">
-                    <span className="window-name">
-                      Unsaved Window ({win.id})
+                    <div className="window-name-row">
+                      <span className="window-name">
+                        {isCurrent ? "Current Window" : "Open Window"}
+                      </span>
+                      {isCurrent && <span className="current-badge">Current</span>}
+                    </div>
+                    <span className="window-subtitle" title={subtitle}>
+                      {subtitle}
                     </span>
-                    {isCurrent && <span className="current-badge">Current</span>}
                   </div>
 
                   <div className="window-actions">
                     <button
+                      type="button"
                       className="action-icon-btn add"
                       title="Save as Session"
                       onClick={(e) => {

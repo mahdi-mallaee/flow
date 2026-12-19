@@ -22,9 +22,16 @@
       gap: 8px;
       background-color: var(--background-color);
       border: 1px solid var(--outline-color);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       height: 36px;
       padding: 0 10px;
+      transition: border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+
+      &:focus-within {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px var(--primary-soft);
+      }
 
       .search-icon {
         font-size: 18px;

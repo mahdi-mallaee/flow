@@ -24,6 +24,12 @@ button {
   background-color: var(--background-color);
   color: var(--on-background-color);
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+
+  :where(button, input, select, textarea, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 
   // Universal scrollbar for all scrollable containers in sessions view
   * {
@@ -86,13 +92,12 @@ button {
         }
 
         .app-subtitle {
-          font-size: 12px;
+          font-size: 11px;
           padding: 2px 8px;
-          border-radius: 12px;
-          background-color: var(--outline-color);
+          border-radius: var(--radius-pill);
+          background-color: var(--primary-soft);
           color: var(--on-surface-color);
-          font-weight: 500;
-          opacity: 0.85;
+          font-weight: 600;
         }
       }
 
