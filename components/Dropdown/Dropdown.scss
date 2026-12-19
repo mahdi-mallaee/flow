@@ -1,45 +1,103 @@
 .dropdown {
-  background-color: var(--surface-color);
-  color: var(--on-surface-color);
-  cursor: pointer;
   position: relative;
-  padding: 4px;
-  border-radius: 8px;
   user-select: none;
-  border: 1px solid var(--outline-color);
+  flex-shrink: 0;
 
   .value-container {
+    appearance: none;
+    width: 100%;
+    height: 32px;
+    padding: 0 8px 0 10px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--outline-color);
+    background-color: var(--surface-subtle);
+    color: var(--on-surface-color);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--transition-fast),
+      background-color var(--transition-fast);
 
-    .value {
-      flex-grow: 1;
+    &:hover {
+      border-color: var(--outline-strong);
+      background-color: var(--background-hover-color);
     }
 
-    svg {
-      font-size: 20px;
+    &.open {
+      border-color: var(--primary-color);
+
+      .chevron {
+        transform: rotate(180deg);
+      }
+    }
+
+    .value {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--on-background-variant-color);
+      flex-shrink: 0;
+      transition: transform var(--transition-fast);
     }
   }
 
   .options {
-    border-radius: 8px;
     position: absolute;
     top: calc(100% + 4px);
-    z-index: 10;
+    inset-inline-end: 0;
+    min-width: 100%;
+    z-index: 40;
+    padding: 4px;
+    border-radius: var(--radius-md);
     background-color: var(--surface-color);
     color: var(--on-surface-color);
+    border: 1px solid var(--outline-color);
+    box-shadow: var(--shadow-popover);
     display: flex;
     flex-direction: column;
-    width: 100%;
-    left: 0;
-    overflow: hidden;
-    border: 1px solid var(--outline-color);
+    gap: 2px;
 
     .option {
-      padding: 8px 4px;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: start;
+      transition: background-color var(--transition-fast);
+
+      svg {
+        width: 14px;
+        height: 14px;
+        color: var(--on-surface-color);
+      }
 
       &:hover {
-        background-color: var(--surface-hover-color);
+        background-color: var(--background-hover-color);
+      }
+
+      &.selected {
+        background-color: var(--primary-soft);
+        font-weight: 600;
       }
     }
   }

@@ -1,37 +1,45 @@
 .toggle-switch-container {
-  width: 48px;
+  appearance: none;
+  padding: 2px;
+  width: 42px;
   height: 24px;
-  background-color: var(--surface-color);
-  border-radius: 48px;
+  background-color: var(--surface-subtle);
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: 0.2s;
-  border: 1px solid var(--outline-color);
+  border: 1px solid var(--outline-strong);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast);
 
-  &[data-checked="true"][data-transition="true"] {
+  &[data-checked="true"] {
     background-color: var(--primary-color);
+    border-color: var(--primary-color);
 
     .switch {
-      translate: 100%;
+      transform: translateX(18px);
       background-color: var(--on-primary-color);
     }
   }
 
-  &[data-disabled="true"] {
-    background-color: var(--disabled-color);
-    cursor: not-allowed;
+  &[data-transition="false"] .switch {
+    transition: none;
+  }
 
-    .switch {
-      background-color: var(--on-surface-color);
-      transform: scale(0.88);
-    }
+  &[data-disabled="true"],
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   .switch {
-    background-color: var(--on-surface-color);
-    transform: scale(0.88);
-    transition: 0.2s;
+    background-color: var(--on-background-variant-color);
     border-radius: 50%;
-    width: 50%;
-    height: 100%;
+    width: 18px;
+    height: 18px;
+    box-shadow: var(--shadow-xs);
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1),
+      background-color var(--transition-fast);
   }
 }
