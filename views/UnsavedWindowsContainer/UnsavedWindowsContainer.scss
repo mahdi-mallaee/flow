@@ -1,18 +1,18 @@
 .unsaved-windows-container {
   display: flex;
   flex-direction: column;
-  padding: 6px 12px 4px;
-  gap: 6px;
+  padding: 4px 10px 2px;
+  gap: 4px;
   flex-shrink: 0;
 
   .section-header {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     padding: 0 2px;
 
     .section-title {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -20,9 +20,10 @@
     }
 
     .section-count {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
-      padding: 1px 6px;
+      padding: 0 5px;
+      line-height: 15px;
       border-radius: var(--radius-pill);
       background-color: var(--surface-subtle);
       color: var(--on-background-variant-color);
@@ -32,15 +33,15 @@
   .unsaved-windows {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
 
   .unsaved-window {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px;
-    border-radius: var(--radius-md);
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
     background-color: var(--surface-color);
     border: 1px solid var(--outline-color);
     box-shadow: var(--shadow-xs);
@@ -59,9 +60,9 @@
     }
 
     .window-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: var(--radius-sm);
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-xs);
       background-color: var(--surface-subtle);
       color: var(--on-background-variant-color);
       display: inline-flex;
@@ -70,8 +71,8 @@
       flex-shrink: 0;
 
       svg {
-        width: 17px;
-        height: 17px;
+        width: 14px;
+        height: 14px;
       }
     }
 
@@ -85,24 +86,25 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
 
       .window-title-row {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
 
         .window-label {
-          font-size: 12.5px;
+          font-size: 12px;
           font-weight: 600;
           color: var(--on-surface-color);
           white-space: nowrap;
         }
 
         .tabs-pill {
-          font-size: 10px;
+          font-size: 9.5px;
           font-weight: 600;
-          padding: 1px 6px;
+          line-height: 15px;
+          padding: 0 5px;
           border-radius: var(--radius-pill);
           background-color: var(--surface-subtle);
           color: var(--on-background-variant-color);
@@ -111,7 +113,7 @@
       }
 
       .window-subtitle {
-        font-size: 11px;
+        font-size: 10.5px;
         color: var(--on-background-variant-color);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -124,13 +126,13 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      height: 28px;
-      padding: 0 9px;
+      height: 25px;
+      padding: 0 8px;
       border-radius: var(--radius-sm);
       border: none;
       background-color: var(--primary-color);
       color: var(--on-primary-color);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
@@ -139,8 +141,8 @@
         transform var(--transition-fast);
 
       svg {
-        width: 15px;
-        height: 15px;
+        width: 14px;
+        height: 14px;
       }
 
       &:hover {

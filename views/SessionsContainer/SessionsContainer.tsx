@@ -134,12 +134,24 @@ const SessionsContainer = () => {
       {renderAlert()}
       <section className="sessions-container" aria-label="Saved Sessions">
         <div className="section-header">
-          <span className="section-title">Saved Sessions</span>
-          <span className="section-count">{sessions.length}</span>
+          <div className="section-left">
+            <span className="section-title">Saved Sessions</span>
+            <span className="section-count">{sessions.length}</span>
+          </div>
+          {!gettingSessionName && (
+            <button
+              type="button"
+              className="new-session-button"
+              onClick={newSessionClickHandler}
+            >
+              <MdAdd />
+              <span>Add new session</span>
+            </button>
+          )}
         </div>
 
         <div className="sessions" ref={scrollRef}>
-          {gettingSessionName ? (
+          {gettingSessionName && (
             <div className="get-session-title-container">
               <input
                 maxLength={INPUT_MAX_LENGTH}
@@ -177,15 +189,6 @@ const SessionsContainer = () => {
                 <MdClose />
               </button>
             </div>
-          ) : (
-            <button
-              type="button"
-              className="new-session-button"
-              onClick={newSessionClickHandler}
-            >
-              <MdAdd />
-              <span>Add new session</span>
-            </button>
           )}
 
           {settings.showLargeSessionWarning &&

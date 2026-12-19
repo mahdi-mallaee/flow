@@ -1,44 +1,67 @@
-import { createContext, useContext, useEffect, useState, type ReactNode, type MutableRefObject, useRef } from 'react'
-import './Reorder.scss'
-import { AnimatePresence } from 'motion/react'
+import { AnimatePresence } from "motion/react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type MutableRefObject,
+  type ReactNode
+} from "react"
+import "./Reorder.scss"
 
 interface ListProps {
-  items: any[],
-  onReorder: (items: any[]) => void,
-  children?: React.ReactNode,
-  scrollRef: MutableRefObject<HTMLDivElement>
+  items: any[]
+  onReorder: (items: any[]) => void
+  children?: ReactNode
+  scrollRef: MutableRefObject<HTMLDivElement | null>
 }
 
-const itemHeight = 40
+const defaultItemHeight = 44
 const scrollSpeed = 10
 
-const ReorderListContext = createContext({
+interface ReorderContextValue {
+  dragItemId: string
+  setDragItemId: (id: string) => void
+  y: number
+  dragConstraint: { top: number; bottom: number }
+  reorder: (id: string) => void
+  setItemPos: (id: string, y: number, height: number) => void
+  itemHeight: number
+}
+
+const ReorderListContext = createContext<ReorderContextValue>({
   dragItemId: "",
-  setDragItemId: (id: string) => { },
+  setDragItemId: () => {},
   y: 0,
   dragConstraint: { top: 0, bottom: 0 },
-  reorder: (id: string) => { },
-  setItemPos: (id: string, y: number) => { },
-  itemHeight
+  reorder: () => {},
+  setItemPos: () => {},
+  itemHeight: defaultItemHeight
 })
 
-export const ReorderList = ({ items, onReorder, children, scrollRef }: ListProps) => {
+export const ReorderList = ({
+  items,
+  onReorder,
+  children,
+  scrollRef
+}: ListProps) => {
   const [dragItemId, setDragItemId] = useState("")
   const yRef = useRef(0)
   const [yState, setYState] = useState(0)
-  const timeoutRef = useRef(null)
-  const itemsPosRef = useRef<{ [key: string]: { y: number } }>({})
-  const [dropItemId, setDropItemId] = useState('')
-
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const itemsPosRef = useRef<Record<string, { y: number; height: number }>>({})
+  const [dropItemId, setDropItemId] = useState("")
 
   const handleScroll = () => {
-    if (!dragItemId) return
+    if (!dragItemId || !scrollRef?.current) return
 
-    if (yRef.current > (scrollRef?.current?.clientHeight + scrollRef?.current?.offsetTop - itemHeight)) {
-      scrollRef.current.scroll({ top: scrollRef.current.scrollTop + scrollSpeed, behavior: 'smooth' })
+    const el = scrollRef.current
+    if (yRef.current > el.clientHeight + el.offsetTop - defaultItemHeight) {
+      el.scroll({ top: el.scrollTop + scrollSpeed, behavior: "smooth" })
     }
-    if (yRef.current - scrollRef.current.offsetTop < itemHeight) {
-      scrollRef.current.scroll({ top: scrollRef.current.scrollTop - scrollSpeed, behavior: 'smooth' })
+    if (yRef.current - el.offsetTop < defaultItemHeight) {
+      el.scroll({ top: el.scrollTop - scrollSpeed, behavior: "smooth" })
     }
 
     handleReorder()
@@ -50,117 +73,150 @@ export const ReorderList = ({ items, onReorder, children, scrollRef }: ListProps
 
   useEffect(() => {
     if (!dragItemId) {
-      clearTimeout(timeoutRef.current)
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
       return
-    } else {
-      handleScroll()
+    }
+    handleScroll()
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
     }
   }, [dragItemId])
 
   useEffect(() => {
-    window.addEventListener('pointerup', () => {
-      setDragItemId('')
-    })
+    const onPointerUp = () => setDragItemId("")
+    window.addEventListener("pointerup", onPointerUp)
+    return () => window.removeEventListener("pointerup", onPointerUp)
   }, [])
 
   const reorder = (id: string) => {
-    if (!dragItemId || !dropItemId) return
+    if (!dragItemId || !id) return
 
     const newItems = [...items]
-    const dragItemIndex = items.findIndex(item => item.id === dragItemId)
-    const dropItemIndex = items.findIndex(item => item.id === id)
+    const dragItemIndex = items.findIndex((item) => item.id === dragItemId)
+    const dropItemIndex = items.findIndex((item) => item.id === id)
+    if (dragItemIndex === -1 || dropItemIndex === -1) return
+
     const temp = newItems[dragItemIndex]
     newItems[dragItemIndex] = newItems[dropItemIndex]
     newItems[dropItemIndex] = temp
     onReorder(newItems)
     setTimeout(() => {
-      setDropItemId('')
+      setDropItemId("")
     }, 50)
   }
 
-
   const handleReorder = () => {
-    if (!dragItemId) return
-    const top = scrollRef.current.scrollTop + Math.min(yRef.current, scrollRef.current.clientHeight + scrollRef.current.offsetTop)
-    const dropItemId = items.find(item => {
+    if (!dragItemId || !scrollRef?.current) return
+    const el = scrollRef.current
+    const top =
+      el.scrollTop + Math.min(yRef.current, el.clientHeight + el.offsetTop)
+    const nextDropItemId = items.find((item) => {
       if (item.id === dragItemId) return false
-      const itemTop = itemsPosRef.current[item.id]?.y
-      return top > itemTop + 5 && top < itemTop + itemHeight - 5
+      const pos = itemsPosRef.current[item.id]
+      if (!pos) return false
+      const h = pos.height || defaultItemHeight
+      return top > pos.y + 5 && top < pos.y + h - 5
     })?.id
 
-    if (!dropItemId) return
-    setDropItemId(dropItemId)
+    if (!nextDropItemId) return
+    setDropItemId(nextDropItemId)
   }
 
   useEffect(() => {
     reorder(dropItemId)
   }, [dropItemId])
 
+  const scrollEl = scrollRef?.current
+
   return (
     <ReorderListContext.Provider
       value={{
         dragItemId,
-        setDragItemId, y: yState,
+        setDragItemId,
+        y: yState,
         dragConstraint: {
-          top: (scrollRef?.current?.offsetTop) || 0,
-          bottom: (scrollRef?.current?.clientHeight + scrollRef?.current?.offsetTop - itemHeight) || 0
+          top: scrollEl?.offsetTop || 0,
+          bottom: scrollEl
+            ? scrollEl.clientHeight + scrollEl.offsetTop - defaultItemHeight
+            : 0
         },
         reorder,
-        setItemPos: (id, y) => {
-          itemsPosRef.current[id] = { y }
+        setItemPos: (id, y, height) => {
+          itemsPosRef.current[id] = { y, height }
         },
-        itemHeight
-      }}>
+        itemHeight: defaultItemHeight
+      }}
+    >
       <div
-        onMouseMove={e => {
-          yRef.current = (e.clientY)
+        className="reorder-list-items"
+        onMouseMove={(e) => {
+          yRef.current = e.clientY
           setYState(e.clientY)
           handleReorder()
         }}
-        onPointerUp={() => setDragItemId('')}>
-        <AnimatePresence>
-          {children}
-        </AnimatePresence>
+        onPointerUp={() => setDragItemId("")}
+      >
+        <AnimatePresence>{children}</AnimatePresence>
       </div>
     </ReorderListContext.Provider>
   )
 }
 
-
 interface ItemProps {
-  children: React.ReactNode,
+  children: ReactNode
   id: string
 }
 
 export const ReorderItem = ({ children, id }: ItemProps) => {
-  const { dragItemId, y, dragConstraint, setItemPos, itemHeight } = useContext(ReorderListContext)
+  const { dragItemId, y, dragConstraint, setItemPos, itemHeight } =
+    useContext(ReorderListContext)
   const dragRef = useRef<HTMLDivElement>(null)
+  const [measuredHeight, setMeasuredHeight] = useState(itemHeight)
 
   useEffect(() => {
-    if (dragRef.current) {
-      setItemPos(id, dragRef.current?.offsetTop)
+    const el = dragRef.current
+    if (!el) return
+    const h = el.offsetHeight || itemHeight
+    if (h !== measuredHeight) {
+      setMeasuredHeight(h)
     }
-  }, [dragRef.current?.offsetTop])
+    setItemPos(id, el.offsetTop, h)
+  })
+
+  const isDragging = dragItemId === id
 
   return (
-    <div className={'reorder-item ' + (dragItemId === id ? ' drag' : '')}>
-      <div className='reorder-item-draggable'
+    <div
+      className={`reorder-item ${isDragging ? "drag" : ""}`}
+      style={isDragging ? { minHeight: measuredHeight } : undefined}
+    >
+      <div
+        className="reorder-item-draggable"
         ref={dragRef}
-        style={{
-          top: y > dragConstraint.top + itemHeight / 2 ? Math.min(y - itemHeight / 2, dragConstraint.bottom) : dragConstraint.top,
-        }}>
+        style={
+          isDragging
+            ? {
+                top:
+                  y > dragConstraint.top + measuredHeight / 2
+                    ? Math.min(y - measuredHeight / 2, dragConstraint.bottom)
+                    : dragConstraint.top
+              }
+            : undefined
+        }
+      >
         {children}
       </div>
     </div>
   )
 }
 
-export const ItemDragController = ({ id, children }: { id: string, children: ReactNode }) => {
+export const ItemDragController = ({
+  id,
+  children
+}: {
+  id: string
+  children: ReactNode
+}) => {
   const { setDragItemId } = useContext(ReorderListContext)
-  return (
-    <div
-      onPointerDown={() => setDragItemId(id)}>
-      {children}
-    </div>
-  )
+  return <div onPointerDown={() => setDragItemId(id)}>{children}</div>
 }
