@@ -89,6 +89,9 @@ test.describe("Popup UX and discoverability", () => {
       .click()
 
     await expect(popup.locator(".session .session-container")).toHaveCount(1)
+    const renameInput = popup.locator(".edit-title-input")
+    await expect(renameInput).toBeVisible()
+    await renameInput.press("Escape")
 
     const searchInput = popup.locator(
       'input[placeholder="Search sessions & tabs..."]'

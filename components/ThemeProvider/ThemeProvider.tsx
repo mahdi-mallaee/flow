@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react"
-import useSettings from "~hooks/useSettings"
+import { SettingsContext, useSettingsStorage } from "~hooks/useSettings"
 import { Theme } from "~utils/types"
 import "../../utils/colors.css"
 
@@ -14,7 +14,7 @@ const getOSTheme = (): Theme => {
 }
 
 const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const settings = useSettings()
+  const settings = useSettingsStorage()
   const [theme, setTheme] = useState<Theme>(() =>
     settings.theme === Theme.osDefault ? getOSTheme() : settings.theme
   )
@@ -42,9 +42,11 @@ const ThemeProvider = ({ children }: { children: ReactNode }) => {
   }, [theme])
 
   return (
-    <div id="theme-provider" data-theme={theme}>
-      {children}
-    </div>
+    <SettingsContext.Provider value={settings}>
+      <div id="theme-provider" data-theme={theme}>
+        {children}
+      </div>
+    </SettingsContext.Provider>
   )
 }
 

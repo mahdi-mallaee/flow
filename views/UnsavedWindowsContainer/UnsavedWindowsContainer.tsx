@@ -48,16 +48,15 @@ const UnsavedWindowsContainer = ({
       return
     }
 
-    await actions.window.refreshUnsavedWindows()
-    await actions.session.refreshOpenSessions()
-
     if (onSessionSaved) {
-      const allSessions = await store.sessions.getAll()
-      const created = allSessions.find((s) => s.windowId === window.id)
+      const openStatuses = await store.sessions.getOpenStatus()
+      const created = openStatuses.find((s) => s.windowId === window.id)
       if (created) {
-        onSessionSaved(created.id)
+        onSessionSaved(created.sessionId)
       }
     }
+
+    await actions.session.refreshOpenSessions()
   }
 
   const focusWindowHandler = async (windowId: number) => {
