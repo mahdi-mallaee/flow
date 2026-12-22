@@ -209,9 +209,8 @@ button {
     .tabs-organization-view {
       display: flex;
       flex-direction: column;
-      gap: 18px;
-      padding: 20px 24px 36px;
-      max-width: 1440px;
+      gap: 16px;
+      padding: 18px 24px 32px;
       width: 100%;
 
       .tab-group-container {
@@ -449,8 +448,8 @@ button {
 
     .tabs-container {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
-      gap: 11px;
+      grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+      gap: 10px;
       min-width: 0;
       width: 100%;
 

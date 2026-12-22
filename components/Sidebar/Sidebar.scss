@@ -1,7 +1,7 @@
 .sidebar {
   background-color: var(--surface-color);
   color: var(--on-surface-color);
-  width: 268px;
+  width: 276px;
   height: 100%;
   flex-shrink: 0;
   display: flex;
@@ -205,7 +205,8 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 0;
+    padding: 8px;
+    gap: 4px;
     scrollbar-width: thin;
     scrollbar-color: var(--outline-strong) transparent;
 
@@ -218,23 +219,24 @@
       padding: 0 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       position: relative;
-      border-bottom: 1px solid var(--outline-color);
-      border-inline-start: 3px solid transparent;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
       transition: background-color var(--transition-fast),
-        color var(--transition-fast), border-color var(--transition-fast);
+        color var(--transition-fast), border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
 
       .tabs-count {
         flex-shrink: 0;
         color: var(--tab-indicator-color);
         border-radius: var(--radius-xs);
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
         display: inline-flex;
         justify-content: center;
         align-items: center;
-        font-size: 10px;
+        font-size: 10.5px;
         font-weight: 700;
       }
 
@@ -350,7 +352,8 @@
       &.selected {
         background-color: var(--background-select-color);
         color: var(--on-background-color);
-        border-inline-start-color: var(--primary-color);
+        border-color: color-mix(in oklab, var(--primary-color) 35%, transparent);
+        box-shadow: inset 3px 0 0 var(--primary-color);
 
         .session-info .session-name {
           font-weight: 600;
@@ -424,10 +427,10 @@
         min-height: 46px;
         box-sizing: border-box;
         cursor: pointer;
-        padding: 6px 10px;
+        padding: 8px 12px;
         display: flex;
         align-items: center;
-        gap: 9px;
+        gap: 10px;
         position: relative;
         border-inline-start: 3px solid transparent;
         transition: background-color var(--transition-fast),

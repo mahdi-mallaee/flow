@@ -131,6 +131,9 @@ const TabCard = ({
               src={tab.iconUrl}
               alt=""
               onError={() => setIconError(true)}
+              onLoad={(e) => {
+                if (e.currentTarget.naturalWidth === 0) setIconError(true)
+              }}
               loading="lazy"
             />
           ) : (
