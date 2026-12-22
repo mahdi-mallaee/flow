@@ -13,10 +13,12 @@ import "./SessionsContainer.scss"
 
 const SessionsContainer = ({
   autoRenameSessionId,
-  onAutoRenameHandled
+  onAutoRenameHandled,
+  highlightedSessionId
 }: {
   autoRenameSessionId?: string | null
   onAutoRenameHandled?: () => void
+  highlightedSessionId?: string | null
 } = {}) => {
   const [sessionTitleInput, setSessionTitleInput] = useState("")
   const [gettingSessionName, setGettingSessionName] = useState(false)
@@ -274,6 +276,7 @@ const SessionsContainer = ({
                     deleteSession={deleteSession}
                     autoRename={session.id === autoRenameSessionId}
                     onAutoRenameHandled={onAutoRenameHandled}
+                    isHighlighted={session.id === highlightedSessionId}
                     editSession={(
                       id: string,
                       title: string,

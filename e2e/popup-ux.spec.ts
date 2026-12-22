@@ -135,17 +135,19 @@ test.describe("Popup UX and discoverability", () => {
     await expect(popover).toBeVisible()
     await expect(popover.getByRole("button", { name: "Rename" })).toBeVisible()
     await expect(
-      popover.getByRole("button", { name: "Pin as Main" })
+      popover.getByRole("button", { name: /Pin as Main/ })
     ).toBeVisible()
+    await expect(popover).toContainText("Auto-opens on browser startup")
     await expect(
-      popover.getByRole("button", { name: "Freeze Auto-Save" })
+      popover.getByRole("button", { name: /Freeze Auto-Save/ })
     ).toBeVisible()
+    await expect(popover).toContainText("Lock saved tabs from changes")
     await expect(
       popover.getByRole("button", { name: "Delete Session" })
     ).toBeVisible()
 
     // Pin as Main from popover
-    await popover.getByRole("button", { name: "Pin as Main" }).click()
+    await popover.getByRole("button", { name: /Pin as Main/ }).click()
     await expect(sessionCard.locator(".status-chip.main")).toBeVisible()
     await expect
       .poll(async () => {
@@ -161,7 +163,7 @@ test.describe("Popup UX and discoverability", () => {
     // Re-open popover and Freeze Auto-Save
     await sessionCard.locator('button[title="Session actions"]').click()
     await expect(popover).toBeVisible()
-    await popover.getByRole("button", { name: "Freeze Auto-Save" }).click()
+    await popover.getByRole("button", { name: /Freeze Auto-Save/ }).click()
     await expect(sessionCard.locator(".status-chip.freeze")).toBeVisible()
     await expect
       .poll(async () => {
@@ -278,5 +280,54 @@ test.describe("Popup UX and discoverability", () => {
     await expect(
       workspacePage.locator(".toolbar-container .session-title")
     ).toHaveText("Alpha Space")
+  })
+
+  test("closes an open session window from the SessionCard popover", async ({
+    context,
+    extensionId,
+    serviceWorker
+  }) => {
+    const popup = await openExtensionPage(context, extensionId, "popup.html")
+
+    await popup.locator("button.new-session-button").click()
+    const input = popup.locator('input[name="session-title-input"]')
+    await input.fill("Closable Space")
+    await input.press("Enter")
+
+    const sessionCard = popup.locator(".session").first()
+    await expect(
+      sessionCard.locator(".title", { hasText: "Closable Space" })
+    ).toBeVisible()
+
+    await popup.bringToFront()
+    await expect(sessionCard.locator(".status-chip.open")).toBeVisible()
+
+    await sessionCard.locator('button[title="Session actions"]').click()
+    const popover = sessionCard.locator(".session-action-popover")
+    await expect(popover).toBeVisible()
+
+    const closeWindowBtn = popover.getByRole("button", { name: "Close Window" })
+    await expect(closeWindowBtn).toBeVisible()
+    await closeWindowBtn.click()
+
+    await expect
+      .poll(async () => {
+        const basics =
+          (await readStore<BasicSessionRecord[]>(
+            serviceWorker,
+            "basicSessions"
+          )) ?? []
+        const opens =
+          (await readStore<OpenSessionRecord[]>(
+            serviceWorker,
+            "openSessions"
+          )) ?? []
+        const target = basics.find((s) => s.title === "Closable Space")
+        if (!target) return null
+        return opens.find((o) => o.sessionId === target.id)?.isOpen ?? false
+      })
+      .toBe(false)
+
+    await expect(sessionCard.locator(".status-chip.open")).toHaveCount(0)
   })
 })

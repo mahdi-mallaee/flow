@@ -6,6 +6,14 @@
   background-color: var(--background-color);
   box-shadow: none;
 
+  &.newly-saved .session-container {
+    background-color: var(--primary-soft);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: newly-saved-flash 1.6s ease-out both;
+    }
+  }
+
   .session-container {
     cursor: pointer;
     padding: 5px 8px 5px 4px;
@@ -233,8 +241,8 @@
 
 .session-action-popover {
   padding: 5px;
-  min-width: 196px;
-  max-width: 230px;
+  min-width: 212px;
+  max-width: 248px;
   border-radius: var(--radius-md);
   border: 1px solid var(--outline-color);
   background-color: var(--surface-color);
@@ -305,8 +313,27 @@
       flex-shrink: 0;
     }
 
-    span {
+    > span {
       flex: 1;
+      min-width: 0;
+    }
+
+    .popover-item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .popover-item-label {
+      line-height: 1.25;
+    }
+
+    .popover-item-desc {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--on-background-variant-color);
+      line-height: 1.25;
     }
 
     .check-icon {
@@ -416,5 +443,14 @@
 @keyframes popover-grow {
   from {
     transform: scale(0.94);
+  }
+}
+
+@keyframes newly-saved-flash {
+  0% {
+    background-color: var(--primary-soft);
+  }
+  100% {
+    background-color: transparent;
   }
 }

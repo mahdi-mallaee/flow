@@ -30,6 +30,7 @@ type SessionCardArgs = {
   editSession: (id: string, title: string, callBack: Function) => void
   autoRename?: boolean
   onAutoRenameHandled?: () => void
+  isHighlighted?: boolean
 }
 
 type State = "default" | "title-edit" | "delete-confirmation"
@@ -49,7 +50,8 @@ const SessionCard = ({
   deleteSession,
   editSession,
   autoRename = false,
-  onAutoRenameHandled
+  onAutoRenameHandled,
+  isHighlighted = false
 }: SessionCardArgs) => {
   const [sessionTitleInput, setSessionTitleInput] = useState("")
   const [sessionCardState, setSessionCardState] = useState<State>("default")
@@ -96,12 +98,12 @@ const SessionCard = ({
       const trigger = triggerRef.current
       if (!trigger) return
       const rect = trigger.getBoundingClientRect()
-      const menuWidth = 204
+      const menuWidth = 224
       const left = Math.max(
         8,
         Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8)
       )
-      const estimatedHeight = 290
+      const estimatedHeight = 330
       const openAbove =
         rect.bottom + estimatedHeight > window.innerHeight &&
         rect.top > estimatedHeight
@@ -174,9 +176,12 @@ const SessionCard = ({
   }
 
   return (
-    <div className="session">
+    <div className={`session ${isHighlighted ? "newly-saved" : ""}`}>
       <div
         className={`session-container ${session.isOpen ? "open" : ""}`}
+        title={
+          session.isOpen ? "Click to focus window" : "Click to open window"
+        }
         onClick={(e) => {
           if (sessionCardState === "title-edit") return
           sessionClickHandler(session, e)
@@ -335,6 +340,20 @@ const SessionCard = ({
           <span>{session.isOpen ? "Focus Window" : "Open Window"}</span>
         </button>
 
+        {session.isOpen && actions.window.checkId(session.windowId) && (
+          <button
+            type="button"
+            className="popover-item"
+            onClick={async () => {
+              closePopover()
+              await actions.window.close(session.windowId)
+            }}
+          >
+            <MdClose />
+            <span>Close Window</span>
+          </button>
+        )}
+
         <button
           type="button"
           className="popover-item"
@@ -369,7 +388,14 @@ const SessionCard = ({
           }}
         >
           {session.main ? <MdPushPin /> : <MdOutlinePushPin />}
-          <span>{session.main ? "Unpin Main" : "Pin as Main"}</span>
+          <span className="popover-item-text">
+            <span className="popover-item-label">
+              {session.main ? "Unpin Main" : "Pin as Main"}
+            </span>
+            <span className="popover-item-desc">
+              Auto-opens on browser startup
+            </span>
+          </span>
           {session.main && <MdCheck className="check-icon" />}
         </button>
 
@@ -379,7 +405,14 @@ const SessionCard = ({
           onClick={handleToggleFreeze}
         >
           <FaSnowflake />
-          <span>{session.freeze ? "Unfreeze" : "Freeze Auto-Save"}</span>
+          <span className="popover-item-text">
+            <span className="popover-item-label">
+              {session.freeze ? "Unfreeze" : "Freeze Auto-Save"}
+            </span>
+            <span className="popover-item-desc">
+              Lock saved tabs from changes
+            </span>
+          </span>
           {session.freeze && <MdCheck className="check-icon" />}
         </button>
 

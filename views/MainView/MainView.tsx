@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { MdClose, MdSearch } from "react-icons/md"
 import Header from "~components/Header"
 import SearchView from "~views/SearchView"
@@ -9,6 +9,30 @@ import "./MainView.scss"
 export default function MainView() {
   const [searchQuery, setSearchQuery] = useState("")
   const [renamingSessionId, setRenamingSessionId] = useState<string | null>(null)
+  const [highlightedSessionId, setHighlightedSessionId] = useState<
+    string | null
+  >(null)
+  const highlightTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current)
+      }
+    }
+  }, [])
+
+  const handleSessionSaved = (sessionId: string) => {
+    setRenamingSessionId(sessionId)
+    setHighlightedSessionId(sessionId)
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current)
+    }
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedSessionId(null)
+      highlightTimerRef.current = null
+    }, 1800)
+  }
 
   return (
     <div className="main-tab-view">
@@ -49,11 +73,10 @@ export default function MainView() {
             <SessionsContainer
               autoRenameSessionId={renamingSessionId}
               onAutoRenameHandled={() => setRenamingSessionId(null)}
+              highlightedSessionId={highlightedSessionId}
             />
           </div>
-          <UnsavedWindowsContainer
-            onSessionSaved={(sessionId) => setRenamingSessionId(sessionId)}
-          />
+          <UnsavedWindowsContainer onSessionSaved={handleSessionSaved} />
         </>
       )}
     </div>
