@@ -1,25 +1,18 @@
 .session {
   position: relative;
-  border-radius: var(--radius-md);
-  background-color: var(--surface-color);
-  border: 1px solid var(--outline-color);
-  box-shadow: var(--shadow-xs);
-  transition: border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
-
-  &:hover {
-    border-color: var(--outline-strong);
-    box-shadow: var(--shadow-sm);
-  }
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--outline-color);
+  background-color: var(--background-color);
+  box-shadow: none;
 
   .session-container {
     cursor: pointer;
-    padding: 8px 10px 8px 6px;
+    padding: 5px 8px 5px 4px;
     display: flex;
-    gap: 9px;
-    min-height: 42px;
+    gap: 7px;
+    height: 40px;
     align-items: center;
-    border-radius: calc(var(--radius-md) - 1px);
     position: relative;
     transition: background-color var(--transition-fast);
 
@@ -32,20 +25,20 @@
     }
 
     .drag-handle {
-      width: 16px;
+      width: 15px;
       height: 24px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       color: var(--on-background-disabled-color);
       cursor: grab;
-      opacity: 0.4;
+      opacity: 0.35;
       flex-shrink: 0;
       transition: opacity var(--transition-fast), color var(--transition-fast);
 
       svg {
-        width: 14px;
-        height: 14px;
+        width: 13px;
+        height: 13px;
       }
 
       &:hover {
@@ -71,13 +64,13 @@
     .tabs-count {
       flex-shrink: 0;
       color: var(--tab-indicator-color);
-      border-radius: var(--radius-sm);
-      width: 26px;
-      height: 26px;
+      border-radius: var(--radius-xs);
+      width: 22px;
+      height: 22px;
       display: inline-flex;
       justify-content: center;
       align-items: center;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
     }
 
@@ -85,10 +78,13 @@
       flex: 1;
       min-width: 0;
       display: flex;
-      flex-direction: column;
-      gap: 3px;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
 
       .title {
+        min-width: 0;
+        flex: 1;
         white-space: nowrap;
         text-align: start;
         overflow: hidden;
@@ -100,26 +96,23 @@
       }
 
       .status-badges {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 5px;
+        gap: 3px;
+        flex-shrink: 0;
 
         .status-chip {
           display: inline-flex;
           align-items: center;
-          gap: 3px;
-          font-size: 9.5px;
-          font-weight: 600;
-          line-height: 15px;
-          padding: 0 5px;
-          border-radius: var(--radius-pill);
-          background-color: var(--surface-subtle);
+          justify-content: center;
+          width: 16px;
+          height: 16px;
+          border-radius: var(--radius-xs);
           color: var(--on-background-variant-color);
 
           svg {
-            width: 10px;
-            height: 10px;
+            width: 11px;
+            height: 11px;
           }
 
           .dot {
@@ -130,8 +123,8 @@
           }
 
           &.open {
-            color: var(--status-open);
-            background-color: color-mix(in oklab, var(--status-open) 14%, transparent);
+            width: 10px;
+            background: transparent;
           }
 
           &.main {
@@ -150,7 +143,7 @@
     .card-actions {
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 1px;
       flex-shrink: 0;
     }
   }
@@ -165,15 +158,14 @@
     input {
       flex: 1;
       min-width: 0;
-      height: 28px;
-      padding: 0 8px;
-      border-radius: var(--radius-sm);
+      height: 26px;
+      padding: 0 7px;
+      border-radius: var(--radius-xs);
       border: 1px solid var(--primary-color);
-      background-color: var(--background-color);
+      background-color: var(--surface-color);
       color: var(--on-background-color);
-      font-size: 12.5px;
+      font-size: 12px;
       outline: none;
-      box-shadow: 0 0 0 2px var(--primary-soft);
     }
 
     .confirm-btn {
@@ -189,11 +181,10 @@
   .delete-confirmation-container {
     display: flex;
     gap: 6px;
-    padding: 5px 8px;
-    min-height: 42px;
+    padding: 5px 10px;
+    height: 40px;
     align-items: center;
     background-color: var(--danger-soft);
-    border-radius: calc(var(--radius-md) - 1px);
 
     .confirmation-text {
       flex: 1;
@@ -209,10 +200,10 @@
     .inline-confirm-btn {
       appearance: none;
       border: 1px solid transparent;
-      border-radius: var(--radius-sm);
-      height: 28px;
-      padding: 0 10px;
-      font-size: 11.5px;
+      border-radius: var(--radius-xs);
+      height: 24px;
+      padding: 0 9px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
@@ -241,9 +232,9 @@
 }
 
 .session-action-popover {
-  padding: 6px;
-  min-width: 204px;
-  max-width: 240px;
+  padding: 5px;
+  min-width: 196px;
+  max-width: 230px;
   border-radius: var(--radius-md);
   border: 1px solid var(--outline-color);
   background-color: var(--surface-color);
@@ -254,7 +245,7 @@
   &:is(:popover-open, .\:popover-open) {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
     animation: popover-fade-in 120ms ease-out both;
   }
 
@@ -268,20 +259,20 @@
   .popover-header {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 8px 7px;
+    gap: 7px;
+    padding: 5px 8px 6px;
     border-bottom: 1px solid var(--outline-color);
-    margin-bottom: 3px;
+    margin-bottom: 2px;
 
     .popover-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
     }
 
     .popover-title {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -296,11 +287,11 @@
     color: var(--on-surface-color);
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     width: 100%;
-    padding: 7px 8px;
+    padding: 6px 8px;
     border-radius: var(--radius-sm);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     text-align: start;
@@ -361,11 +352,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 8px;
+    padding: 5px 8px;
     gap: 8px;
 
     .colors-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 500;
       color: var(--on-background-variant-color);
     }
@@ -378,8 +369,8 @@
       .color-swatch {
         appearance: none;
         border: 2px solid transparent;
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
         border-radius: 50%;
         padding: 0;
         cursor: pointer;
@@ -391,8 +382,8 @@
           border-color var(--transition-fast);
 
         svg {
-          width: 12px;
-          height: 12px;
+          width: 11px;
+          height: 11px;
         }
 
         &:hover {

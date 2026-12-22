@@ -1,15 +1,21 @@
 .unsaved-windows-container {
   display: flex;
   flex-direction: column;
-  padding: 4px 12px 4px;
-  gap: 6px;
   flex-shrink: 0;
+  max-height: 132px;
+  overflow: hidden;
+  border-top: 1px solid var(--outline-color);
+  background-color: var(--surface-color);
 
   .section-header {
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 0 2px;
+    height: 26px;
+    padding: 0 10px;
+    background-color: var(--surface-subtle);
+    border-bottom: 1px solid var(--outline-color);
+    flex-shrink: 0;
 
     .section-title {
       font-size: 10px;
@@ -22,10 +28,11 @@
     .section-count {
       font-size: 9.5px;
       font-weight: 600;
+      line-height: 14px;
       padding: 0 5px;
-      line-height: 15px;
       border-radius: var(--radius-pill);
-      background-color: var(--surface-subtle);
+      background-color: var(--surface-color);
+      border: 1px solid var(--outline-color);
       color: var(--on-background-variant-color);
     }
   }
@@ -33,35 +40,33 @@
   .unsaved-windows {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    overflow-y: auto;
+    gap: 0;
   }
 
   .unsaved-window {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 10px;
-    border-radius: var(--radius-sm);
+    min-height: 40px;
+    padding: 6px 10px;
+    border: none;
+    border-bottom: 1px solid var(--outline-color);
     background-color: var(--surface-color);
-    border: 1px solid var(--outline-color);
-    box-shadow: var(--shadow-xs);
     cursor: pointer;
-    transition: border-color var(--transition-fast),
-      background-color var(--transition-fast), box-shadow var(--transition-fast);
+    transition: background-color var(--transition-fast);
 
     &:hover {
-      border-color: var(--outline-strong);
-      box-shadow: var(--shadow-sm);
+      background-color: var(--background-hover-color);
     }
 
     &.current {
-      border-color: color-mix(in oklab, var(--primary-color) 65%, var(--outline-color));
-      background-color: color-mix(in oklab, var(--primary-color) 7%, var(--surface-color));
+      border-inline-start: 3px solid var(--primary-color);
     }
 
     .window-icon {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: var(--radius-xs);
       background-color: var(--surface-subtle);
       color: var(--on-background-variant-color);
@@ -71,8 +76,8 @@
       flex-shrink: 0;
 
       svg {
-        width: 14px;
-        height: 14px;
+        width: 13px;
+        height: 13px;
       }
     }
 
@@ -94,7 +99,7 @@
         gap: 5px;
 
         .window-label {
-          font-size: 12px;
+          font-size: 11.5px;
           font-weight: 600;
           color: var(--on-surface-color);
           white-space: nowrap;
@@ -103,7 +108,7 @@
         .tabs-pill {
           font-size: 9.5px;
           font-weight: 600;
-          line-height: 15px;
+          line-height: 14px;
           padding: 0 5px;
           border-radius: var(--radius-pill);
           background-color: var(--surface-subtle);
@@ -125,10 +130,10 @@
       appearance: none;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      height: 25px;
+      gap: 2px;
+      height: 24px;
       padding: 0 8px;
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-xs);
       border: none;
       background-color: var(--primary-color);
       color: var(--on-primary-color);

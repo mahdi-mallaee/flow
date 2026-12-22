@@ -14,47 +14,47 @@ export default function MainView() {
     <div className="main-tab-view">
       <Header headerButtonPath="/settings" />
 
-      <div className="popup-search-wrap">
-        <div className="popup-searchbar">
-          <MdSearch className="search-icon" aria-hidden="true" />
-          <input
-            type="text"
-            value={searchQuery}
-            placeholder="Search sessions & tabs..."
-            aria-label="Search sessions and tabs"
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape" && searchQuery) {
-                setSearchQuery("")
-              }
-            }}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              className="clear-search-btn"
-              title="Clear search"
-              aria-label="Clear search"
-              onClick={() => setSearchQuery("")}
-            >
-              <MdClose />
-            </button>
-          )}
-        </div>
+      <div className="popup-searchbar">
+        <MdSearch className="search-icon" aria-hidden="true" />
+        <input
+          type="text"
+          value={searchQuery}
+          placeholder="Search sessions & tabs..."
+          aria-label="Search sessions and tabs"
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && searchQuery) {
+              setSearchQuery("")
+            }
+          }}
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            className="clear-search-btn"
+            title="Clear search"
+            aria-label="Clear search"
+            onClick={() => setSearchQuery("")}
+          >
+            <MdClose />
+          </button>
+        )}
       </div>
 
       {searchQuery.trim() ? (
         <SearchView searchQuery={searchQuery} />
       ) : (
-        <div className="main-scroll-body">
+        <>
+          <div className="main-scroll-body">
+            <SessionsContainer
+              autoRenameSessionId={renamingSessionId}
+              onAutoRenameHandled={() => setRenamingSessionId(null)}
+            />
+          </div>
           <UnsavedWindowsContainer
             onSessionSaved={(sessionId) => setRenamingSessionId(sessionId)}
           />
-          <SessionsContainer
-            autoRenameSessionId={renamingSessionId}
-            onAutoRenameHandled={() => setRenamingSessionId(null)}
-          />
-        </div>
+        </>
       )}
     </div>
   )

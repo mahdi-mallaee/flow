@@ -1,8 +1,8 @@
 .sessions-container {
   display: flex;
   flex-direction: column;
-  padding: 6px 12px 0;
-  gap: 7px;
+  padding: 0;
+  gap: 0;
   flex: 1;
 
   .section-header {
@@ -10,17 +10,20 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 0 2px;
-    min-height: 24px;
+    height: 30px;
+    padding: 0 10px;
+    background-color: var(--surface-subtle);
+    border-bottom: 1px solid var(--outline-color);
+    flex-shrink: 0;
 
     .section-left {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .section-title {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -28,22 +31,52 @@
     }
 
     .section-count {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 600;
       line-height: 15px;
       padding: 0 5px;
       border-radius: var(--radius-pill);
-      background-color: var(--surface-subtle);
+      background-color: var(--surface-color);
       color: var(--on-background-variant-color);
+      border: 1px solid var(--outline-color);
+    }
+  }
+
+  .new-session-button {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: var(--radius-xs);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--on-surface-color);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color var(--transition-fast),
+      border-color var(--transition-fast);
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    &:hover {
+      background-color: var(--primary-soft);
+      border-color: color-mix(in oklab, var(--primary-color) 60%, transparent);
     }
   }
 
   .limit-number {
     background-color: var(--alert-warning);
-    border: 1px solid color-mix(in oklab, #d97706 30%, transparent);
-    border-radius: var(--radius-sm);
-    font-size: 11.5px;
-    padding: 6px 8px 6px 10px;
+    border-bottom: 1px solid color-mix(in oklab, #d97706 30%, transparent);
+    font-size: 11px;
+    padding: 5px 8px 5px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -53,133 +86,23 @@
   .sessions {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-  }
-
-  .session-filter-pills {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-
-    .filter-pill {
-      appearance: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      height: 24px;
-      padding: 0 8px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--outline-color);
-      background-color: var(--surface-color);
-      color: var(--on-background-variant-color);
-      font-size: 11px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color var(--transition-fast),
-        border-color var(--transition-fast), color var(--transition-fast);
-
-      .pill-count {
-        font-size: 9.5px;
-        font-weight: 600;
-        opacity: 0.8;
-      }
-
-      &:hover:not(.active) {
-        background-color: var(--background-hover-color);
-        color: var(--on-surface-color);
-      }
-
-      &.active {
-        background-color: var(--primary-soft);
-        border-color: color-mix(in oklab, var(--primary-color) 65%, var(--outline-color));
-        color: var(--on-surface-color);
-        font-weight: 600;
-      }
-    }
-  }
-
-  .filtered-sessions-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .empty-filter-state {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 14px;
-    border-radius: var(--radius-md);
-    border: 1px dashed var(--outline-strong);
-    background-color: var(--surface-color);
-    font-size: 12px;
-    color: var(--on-background-variant-color);
-
-    .show-all-btn {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--on-surface-color);
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-  }
-
-  .new-session-button {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    height: 24px;
-    padding: 0 8px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--outline-color);
-    background-color: var(--surface-color);
-    color: var(--on-surface-color);
-    cursor: pointer;
-    font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
-    transition: background-color var(--transition-fast),
-      border-color var(--transition-fast), color var(--transition-fast);
-
-    svg {
-      width: 14px;
-      height: 14px;
-    }
-
-    &:hover {
-      background-color: var(--primary-soft);
-      border-color: var(--primary-color);
-      color: var(--on-surface-color);
-    }
-  }
-
-  .session-reorder-container {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    gap: 0;
   }
 
   .get-session-title-container {
     display: flex;
-    padding: 6px 8px;
+    padding: 5px 8px 5px 10px;
     align-items: center;
     gap: 6px;
-    border-radius: var(--radius-md);
+    min-height: 40px;
     background-color: var(--surface-color);
-    border: 1px solid var(--primary-color);
-    box-shadow: 0 0 0 3px var(--primary-soft);
+    border-bottom: 1px solid var(--primary-color);
 
     input {
       flex: 1;
       min-width: 0;
-      height: 28px;
-      padding: 0 4px;
+      height: 26px;
+      padding: 0 2px;
       border: none;
       outline: none;
       background: transparent;
@@ -206,17 +129,13 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 6px;
-    padding: 24px 20px;
-    margin-top: 6px;
-    border-radius: var(--radius-md);
-    background-color: var(--surface-color);
-    border: 1px solid var(--outline-color);
+    gap: 5px;
+    padding: 36px 24px;
 
     .empty-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-md);
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
       background-color: var(--primary-soft);
       color: var(--on-surface-color);
       display: inline-flex;
@@ -225,13 +144,13 @@
       margin-bottom: 4px;
 
       svg {
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
       }
     }
 
     .empty-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--on-surface-color);
     }
@@ -240,7 +159,7 @@
       font-size: 11.5px;
       color: var(--on-background-variant-color);
       line-height: 1.45;
-      max-width: 260px;
+      max-width: 240px;
     }
   }
 }

@@ -251,22 +251,31 @@ const SessionCard = ({
             </div>
             {hasBadges && (
               <div className="status-badges">
-                {session.isOpen && (
-                  <span className="status-chip open">
-                    <span className="dot" />
-                    Open
-                  </span>
-                )}
                 {session.main && (
-                  <span className="status-chip main">
+                  <span
+                    className="status-chip main"
+                    title="Main Session"
+                    aria-label="Main Session"
+                  >
                     <MdPushPin />
-                    Main
                   </span>
                 )}
                 {session.freeze && (
-                  <span className="status-chip freeze">
+                  <span
+                    className="status-chip freeze"
+                    title="Frozen"
+                    aria-label="Frozen"
+                  >
                     <FaSnowflake />
-                    Frozen
+                  </span>
+                )}
+                {session.isOpen && (
+                  <span
+                    className="status-chip open"
+                    title={`Open in window #${session.windowId}`}
+                    aria-label="Open"
+                  >
+                    <span className="dot" />
                   </span>
                 )}
               </div>

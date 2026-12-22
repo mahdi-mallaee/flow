@@ -9,37 +9,33 @@ import {
 } from "./fixtures"
 
 test.describe("Popup UX and discoverability", () => {
-  test("displays top-level navigation tabs and labeled Workspace button", async ({
+  test("displays compact single-row header with Workspace, Backups, and Settings", async ({
     context,
     extensionId
   }) => {
     const popup = await openExtensionPage(context, extensionId, "popup.html")
 
+    const header = popup.locator("header.popup-header")
     await expect(
-      popup.locator("button.workspace-btn", { hasText: "Workspace" })
+      header.locator("button.workspace-btn", { hasText: "Workspace" })
     ).toBeVisible()
 
-    const nav = popup.locator("nav.popup-nav")
-    await expect(nav.getByRole("button", { name: "Sessions" })).toHaveAttribute(
-      "aria-current",
-      "page"
-    )
-
-    await nav.getByRole("button", { name: "Backups" }).click()
+    await header.locator('button[title="Backups"]').click()
     await expect(
       popup.locator(".empty-backups-card", { hasText: "No backups yet" })
     ).toBeVisible()
+    await header.locator('button[title="Back"]').click()
 
-    await nav.getByRole("button", { name: "Settings" }).click()
+    await header.locator('button[title="Settings"]').click()
     await expect(
       popup.locator(".settings-group .group-label", {
         hasText: "Appearance & Action"
       })
     ).toBeVisible()
+    await header.locator('button[title="Back"]').click()
 
-    await nav.getByRole("button", { name: "Sessions" }).click()
     await expect(
-      popup.locator(".new-session-button", { hasText: "Add new session" })
+      popup.locator(".new-session-button", { hasText: "New" })
     ).toBeVisible()
   })
 
@@ -150,9 +146,7 @@ test.describe("Popup UX and discoverability", () => {
 
     // Pin as Main from popover
     await popover.getByRole("button", { name: "Pin as Main" }).click()
-    await expect(
-      sessionCard.locator(".status-chip.main", { hasText: "Main" })
-    ).toBeVisible()
+    await expect(sessionCard.locator(".status-chip.main")).toBeVisible()
     await expect
       .poll(async () => {
         const basics =
@@ -168,9 +162,7 @@ test.describe("Popup UX and discoverability", () => {
     await sessionCard.locator('button[title="Session actions"]').click()
     await expect(popover).toBeVisible()
     await popover.getByRole("button", { name: "Freeze Auto-Save" }).click()
-    await expect(
-      sessionCard.locator(".status-chip.freeze", { hasText: "Frozen" })
-    ).toBeVisible()
+    await expect(sessionCard.locator(".status-chip.freeze")).toBeVisible()
     await expect
       .poll(async () => {
         const opens =
@@ -254,7 +246,7 @@ test.describe("Popup UX and discoverability", () => {
       .toEqual(["First Session", "Second Session"])
   })
 
-  test("filters sessions via All/Open/Frozen chips and deep-links Workspace", async ({
+  test("deep-links Workspace directly to a specific session", async ({
     context,
     extensionId,
     serviceWorker
@@ -272,36 +264,6 @@ test.describe("Popup UX and discoverability", () => {
       ).toBeVisible()
     }
 
-    await popup.bringToFront()
-    await expect(popup.locator(".session-filter-pills")).toBeVisible()
-
-    // Freeze only Alpha Space
-    const alphaCard = popup.locator(".session", { hasText: "Alpha Space" })
-    await alphaCard.locator('button[title="Session actions"]').click()
-    await alphaCard
-      .locator(".session-action-popover")
-      .getByRole("button", { name: "Freeze Auto-Save" })
-      .click()
-    await expect(
-      alphaCard.locator(".status-chip.freeze", { hasText: "Frozen" })
-    ).toBeVisible()
-
-    // Filter by Frozen -> only Alpha Space visible
-    await popup
-      .locator(".session-filter-pills")
-      .getByRole("button", { name: /Frozen/ })
-      .click()
-    await expect(popup.locator(".session")).toHaveCount(1)
-    await expect(popup.locator(".session .title")).toHaveText(["Alpha Space"])
-
-    // Filter back to All -> both visible
-    await popup
-      .locator(".session-filter-pills")
-      .getByRole("button", { name: /All/ })
-      .click()
-    await expect(popup.locator(".session")).toHaveCount(2)
-
-    // Deep-link directly to Alpha Space in Workspace
     const basics =
       (await readStore<BasicSessionRecord[]>(serviceWorker, "basicSessions")) ??
       []
