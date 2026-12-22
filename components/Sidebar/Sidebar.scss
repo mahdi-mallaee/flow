@@ -1,18 +1,18 @@
 .sidebar {
   background-color: var(--surface-color);
   color: var(--on-surface-color);
-  width: 280px;
+  width: 268px;
   height: 100%;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--outline-color);
+  border-inline-end: 1px solid var(--outline-color);
   overflow: hidden;
   min-height: 0;
 
   .sidebar-header {
-    height: 56px;
-    padding: 0 16px;
+    height: 48px;
+    padding: 0 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -22,68 +22,73 @@
     .title-area {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
 
       .sessions-title {
-        font-size: 16px;
-        font-weight: 600;
-        letter-spacing: -0.2px;
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
       }
 
       .session-count-badge {
-        font-size: 11px;
-        padding: 2px 6px;
-        border-radius: 10px;
-        background-color: var(--outline-color);
-        color: var(--on-surface-color);
-        font-weight: 500;
+        font-size: 10.5px;
+        padding: 1px 6px;
+        border-radius: var(--radius-pill);
+        background-color: var(--surface-subtle);
+        border: 1px solid var(--outline-color);
+        color: var(--on-background-variant-color);
+        font-weight: 600;
       }
     }
 
     .new-session-btn {
-      display: flex;
+      appearance: none;
+      display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 5px 10px;
-      border-radius: 6px;
+      gap: 3px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--outline-color);
       background-color: var(--background-color);
       color: var(--on-background-color);
       cursor: pointer;
-      font-size: 12px;
-      font-weight: 500;
-      transition: all 0.15s ease;
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: background-color var(--transition-fast),
+        border-color var(--transition-fast), color var(--transition-fast);
 
       svg {
         font-size: 14px;
       }
 
       &:hover {
-        background-color: var(--primary-color);
-        color: var(--on-primary-color);
-        border-color: var(--primary-color);
+        background-color: var(--primary-soft);
+        border-color: color-mix(in oklab, var(--primary-color) 65%, transparent);
+        color: var(--on-surface-color);
       }
     }
   }
 
   .new-session-input-card {
-    padding: 10px 14px;
+    padding: 7px 10px;
     background-color: var(--background-color);
-    border-bottom: 1px solid var(--outline-color);
+    border-bottom: 1px solid var(--primary-color);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-shrink: 0;
 
     input {
       flex: 1;
-      height: 30px;
+      min-width: 0;
+      height: 28px;
       padding: 0 8px;
       border: 1px solid var(--outline-color);
-      border-radius: 4px;
-      background: inherit;
+      border-radius: var(--radius-xs);
+      background: var(--surface-color);
       color: var(--on-background-color);
-      font-size: 13px;
+      font-size: 12.5px;
       outline: none;
 
       &:focus {
@@ -93,63 +98,101 @@
 
     .input-actions {
       display: flex;
-      gap: 4px;
+      gap: 3px;
 
       button {
-        display: flex;
+        appearance: none;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         width: 26px;
         height: 26px;
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
         border: none;
         cursor: pointer;
         background: transparent;
-        color: var(--on-background-color);
+        color: var(--on-background-variant-color);
+        transition: background-color var(--transition-fast),
+          color var(--transition-fast);
 
         &:hover {
-          background-color: var(--icon-button-hover);
+          background-color: var(--background-hover-color);
+          color: var(--on-surface-color);
         }
 
-        &.confirm-btn:hover {
-          color: #2e7d32;
+        &.confirm-btn {
+          background-color: var(--primary-color);
+          color: var(--on-primary-color);
+
+          &:hover {
+            background-color: var(--primary-hover);
+          }
         }
 
         &.cancel-btn:hover {
-          color: var(--on-background-warning-color);
+          background-color: var(--danger-soft);
+          color: var(--danger-color);
         }
       }
     }
   }
 
   .sidebar-search {
-    padding: 8px 12px;
+    height: 34px;
+    padding: 0 10px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     background-color: var(--background-color);
     border-bottom: 1px solid var(--outline-color);
     flex-shrink: 0;
+    transition: box-shadow var(--transition-fast);
+
+    &:focus-within {
+      box-shadow: inset 0 -2px 0 var(--primary-color);
+    }
 
     svg {
-      font-size: 16px;
+      font-size: 15px;
       color: var(--on-background-variant-color);
+      flex-shrink: 0;
     }
 
     input {
       flex: 1;
+      min-width: 0;
       border: none;
       outline: none;
       background: transparent;
       color: var(--on-background-color);
       font-size: 12px;
+
+      &::placeholder {
+        color: var(--on-background-disabled-color);
+      }
     }
 
-    .clear-icon {
+    .clear-search-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-xs);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      font-size: 14px;
+      color: var(--on-background-variant-color);
+      transition: background-color var(--transition-fast),
+        color var(--transition-fast);
+
+      svg {
+        font-size: 14px;
+      }
 
       &:hover {
+        background-color: var(--background-hover-color);
         color: var(--on-background-color);
       }
     }
@@ -162,42 +205,36 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 0;
     scrollbar-width: thin;
-    scrollbar-color: var(--outline-color) transparent;
-
-    &::-webkit-scrollbar {
-      width: 5px;
-    }
-    &::-webkit-scrollbar-thumb {
-      background-color: var(--outline-color);
-      border-radius: 4px;
-    }
+    scrollbar-color: var(--outline-strong) transparent;
 
     .session {
       flex-shrink: 0;
-      min-height: 44px;
-      height: 44px;
+      min-height: 40px;
+      height: 40px;
       box-sizing: border-box;
       cursor: pointer;
       padding: 0 10px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       position: relative;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      border-bottom: 1px solid var(--outline-color);
+      border-inline-start: 3px solid transparent;
+      transition: background-color var(--transition-fast),
+        color var(--transition-fast), border-color var(--transition-fast);
 
       .tabs-count {
         flex-shrink: 0;
-        color: #222;
-        border-radius: 6px;
-        min-width: 24px;
+        color: var(--tab-indicator-color);
+        border-radius: var(--radius-xs);
+        width: 22px;
         height: 22px;
-        padding: 0 4px;
-        display: flex;
+        display: inline-flex;
         justify-content: center;
         align-items: center;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
       }
 
@@ -208,10 +245,21 @@
         align-items: center;
         gap: 6px;
 
+        .session-name {
+          flex: 1;
+          min-width: 0;
+          font-size: 12.5px;
+          font-weight: 500;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          color: var(--on-surface-color);
+        }
+
         .session-badges {
-          display: flex;
+          display: inline-flex;
           align-items: center;
-          gap: 5px;
+          gap: 3px;
           flex-shrink: 0;
 
           &:empty {
@@ -219,39 +267,34 @@
           }
 
           .status-dot.open {
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
-            background-color: #4caf50;
-            box-shadow: 0 0 4px #4caf50;
+            background-color: var(--status-open);
             flex-shrink: 0;
+            margin: 0 2px;
           }
 
           .badge-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 11px;
+            width: 16px;
+            height: 16px;
+            border-radius: var(--radius-xs);
+            font-size: 10.5px;
             flex-shrink: 0;
 
             &.freeze {
               color: var(--status-freeze);
+              background-color: color-mix(in oklab, var(--status-freeze) 14%, transparent);
             }
 
             &.main {
-              color: var(--primary-color);
+              color: var(--on-surface-color);
+              background-color: var(--primary-soft);
             }
           }
-        }
-
-        .session-name {
-          flex: 1;
-          min-width: 0;
-          font-size: 13px;
-          font-weight: 500;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
         }
       }
 
@@ -259,26 +302,32 @@
         display: none;
         align-items: center;
         gap: 2px;
+        flex-shrink: 0;
 
         .action-icon-btn {
+          appearance: none;
           width: 24px;
           height: 24px;
-          display: flex;
+          display: inline-flex;
           align-items: center;
           justify-content: center;
-          border-radius: 4px;
+          border-radius: var(--radius-xs);
           border: none;
           background: transparent;
-          color: inherit;
+          color: var(--on-background-variant-color);
           cursor: pointer;
           font-size: 14px;
+          transition: background-color var(--transition-fast),
+            color var(--transition-fast);
 
           &:hover {
             background-color: var(--icon-button-hover);
+            color: var(--on-surface-color);
           }
 
           &.delete:hover {
-            color: var(--on-background-warning-color);
+            background-color: var(--danger-soft);
+            color: var(--danger-color);
           }
         }
       }
@@ -301,8 +350,11 @@
       &.selected {
         background-color: var(--background-select-color);
         color: var(--on-background-color);
-        font-weight: 600;
-        border-left: 3px solid var(--primary-color);
+        border-inline-start-color: var(--primary-color);
+
+        .session-info .session-name {
+          font-weight: 600;
+        }
       }
     }
 
@@ -318,37 +370,41 @@
     border-top: 1px solid var(--outline-color);
     background-color: var(--surface-color);
     flex-shrink: 0;
-    max-height: 200px;
+    max-height: 210px;
     display: flex;
     flex-direction: column;
 
     .unsaved-header {
-      height: 38px;
-      padding: 0 16px;
+      height: 30px;
+      padding: 0 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background-color: var(--surface-subtle);
+      border-bottom: 1px solid var(--outline-color);
       flex-shrink: 0;
 
       .title-area {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
 
         .unsaved-title {
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 0.5px;
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: 0.04em;
           text-transform: uppercase;
-          color: var(--on-surface-variant-color);
+          color: var(--on-background-variant-color);
         }
 
         .unsaved-count-badge {
           font-size: 10px;
-          padding: 1px 6px;
-          border-radius: 10px;
-          background-color: var(--outline-color);
-          color: var(--on-surface-color);
+          line-height: 15px;
+          padding: 0 5px;
+          border-radius: var(--radius-pill);
+          background-color: var(--surface-color);
+          border: 1px solid var(--outline-color);
+          color: var(--on-background-variant-color);
           font-weight: 600;
         }
       }
@@ -357,20 +413,11 @@
     .unsaved-container {
       overflow-y: auto;
       overflow-x: hidden;
-      padding-bottom: 8px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 0;
       scrollbar-width: thin;
-      scrollbar-color: var(--outline-color) transparent;
-
-      &::-webkit-scrollbar {
-        width: 5px;
-      }
-      &::-webkit-scrollbar-thumb {
-        background-color: var(--outline-color);
-        border-radius: 4px;
-      }
+      scrollbar-color: var(--outline-strong) transparent;
 
       .unsaved-window {
         flex-shrink: 0;
@@ -380,10 +427,15 @@
         padding: 6px 10px;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 9px;
         position: relative;
+        border-inline-start: 3px solid transparent;
         transition: background-color var(--transition-fast),
           color var(--transition-fast);
+
+        &:not(:last-child) {
+          border-bottom: 1px solid var(--outline-color);
+        }
 
         &:hover {
           background-color: var(--background-hover-color);
@@ -391,11 +443,12 @@
           .window-actions .action-icon-btn.add {
             border-color: var(--primary-color);
             background-color: var(--primary-soft);
+            color: var(--on-surface-color);
           }
         }
 
         &.current {
-          border-inline-start: 3px solid var(--primary-color);
+          border-inline-start-color: var(--primary-color);
         }
 
         .tabs-count {
@@ -403,14 +456,14 @@
           color: var(--on-surface-color);
           background-color: var(--surface-subtle);
           border: 1px solid var(--outline-color);
-          border-radius: var(--radius-sm);
+          border-radius: var(--radius-xs);
           min-width: 24px;
           height: 24px;
           padding: 0 4px;
-          display: flex;
+          display: inline-flex;
           justify-content: center;
           align-items: center;
-          font-size: 11px;
+          font-size: 10.5px;
           font-weight: 700;
         }
 
@@ -425,12 +478,14 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            min-width: 0;
           }
 
           .window-name {
             min-width: 0;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 600;
+            color: var(--on-surface-color);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -449,7 +504,7 @@
             font-size: 9.5px;
             padding: 1px 5px;
             border-radius: var(--radius-pill);
-            background: var(--primary-soft);
+            background-color: var(--primary-soft);
             color: var(--on-surface-color);
             font-weight: 600;
           }
@@ -458,25 +513,28 @@
         .window-actions {
           display: flex;
           align-items: center;
+          flex-shrink: 0;
 
           .action-icon-btn {
+            appearance: none;
             width: 26px;
             height: 26px;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 4px;
+            border-radius: var(--radius-sm);
             border: 1px solid var(--outline-color);
             background: var(--background-color);
             color: var(--on-background-color);
             cursor: pointer;
             font-size: 16px;
-            transition: all 0.15s ease;
+            transition: background-color var(--transition-fast),
+              border-color var(--transition-fast), color var(--transition-fast);
 
             &:hover {
-              background-color: var(--primary-color) !important;
-              color: var(--on-primary-color) !important;
-              border-color: var(--primary-color) !important;
+              background-color: var(--primary-color);
+              color: var(--on-primary-color);
+              border-color: var(--primary-color);
             }
           }
         }

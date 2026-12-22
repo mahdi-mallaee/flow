@@ -6,9 +6,11 @@ import {
   MdClose,
   MdEdit,
   MdExpandMore,
+  MdHistory,
   MdLayersClear,
   MdOutlineDelete,
   MdPublic,
+  MdSearch,
   MdTune
 } from "react-icons/md"
 import {
@@ -52,7 +54,9 @@ const SessionsTabPage = () => {
   const [isSelectMode, setIsSelectMode] = useState<boolean>(false)
   const [selectedTabIds, setSelectedTabIds] = useState<number[]>([])
   const [collapsedGroupIds, setCollapsedGroupIds] = useState<number[]>([])
-  const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false)
+  const [settingsModalRoute, setSettingsModalRoute] = useState<string | null>(
+    null
+  )
   const [sessionToDelete, setSessionToDelete] = useState<Session | null>(null)
   const [draggedTab, setDraggedTab] = useState<Tab | null>(null)
   const [dragOverTabId, setDragOverTabId] = useState<number | null>(null)
@@ -102,6 +106,22 @@ const SessionsTabPage = () => {
   useEffect(() => {
     setSelectedTabIds([])
   }, [selectedSessionId])
+
+  // Close open modals on Escape
+  useEffect(() => {
+    if (!sessionToDelete && !settingsModalRoute) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (sessionToDelete) {
+          setSessionToDelete(null)
+        } else if (settingsModalRoute) {
+          setSettingsModalRoute(null)
+        }
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [sessionToDelete, settingsModalRoute])
 
   // --- Session Handlers ---
   const handleSelectSession = (session: Session) => {
@@ -433,8 +453,11 @@ const SessionsTabPage = () => {
   }
 
   const handleCloseSessionWindow = async () => {
-    if (selectedSession?.isOpen && actions.window.checkId(selectedSession.windowId)) {
-      await chrome.windows.remove(selectedSession.windowId)
+    if (
+      selectedSession?.isOpen &&
+      actions.window.checkId(selectedSession.windowId)
+    ) {
+      await actions.window.close(selectedSession.windowId)
     }
   }
 
@@ -852,14 +875,52 @@ const SessionsTabPage = () => {
             <div className="logo-section">
               <Logo />
               <div className="app-name">Flow</div>
-              <span className="app-subtitle">Session Manager</span>
+              <span className="app-subtitle">Workspace</span>
+            </div>
+
+            <div className="header-searchbar">
+              <MdSearch className="search-icon" aria-hidden="true" />
+              <input
+                type="text"
+                placeholder="Search tabs across sessions..."
+                aria-label="Search tabs across sessions"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && searchInput) {
+                    setSearchInput("")
+                  }
+                }}
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  className="clear-search-btn"
+                  onClick={() => setSearchInput("")}
+                  title="Clear search"
+                  aria-label="Clear search"
+                >
+                  <MdClose />
+                </button>
+              )}
             </div>
 
             <div className="header-actions">
               <button
+                type="button"
+                className="header-icon-btn"
+                title="Backups"
+                aria-label="Backups"
+                onClick={() => setSettingsModalRoute("/backups")}
+              >
+                <MdHistory />
+              </button>
+              <button
+                type="button"
                 className="header-icon-btn"
                 title="Settings"
-                onClick={() => setShowSettingsModal(true)}
+                aria-label="Settings"
+                onClick={() => setSettingsModalRoute("/settings")}
               >
                 <MdTune />
               </button>
@@ -868,8 +929,6 @@ const SessionsTabPage = () => {
 
           <Toolbar
             session={selectedSession}
-            searchInput={searchInput}
-            setSearchInput={setSearchInput}
             onRenameSession={handleRenameSession}
             onColorChange={handleColorChange}
             onCreateGroup={() => handleOpenCreateGroup()}
@@ -1152,18 +1211,21 @@ const SessionsTabPage = () => {
         )}
 
         {/* Settings Modal */}
-        {showSettingsModal && (
+        {settingsModalRoute && (
           <div
             className="modal-backdrop"
-            onClick={() => setShowSettingsModal(false)}
+            onClick={() => setSettingsModalRoute(null)}
           >
             <div
               className="modal-content settings-modal"
               onClick={(e) => e.stopPropagation()}
             >
-              <MemoryRouter initialEntries={["/settings"]}>
+              <MemoryRouter
+                key={settingsModalRoute}
+                initialEntries={[settingsModalRoute]}
+              >
                 <SettingsModalContent
-                  onClose={() => setShowSettingsModal(false)}
+                  onClose={() => setSettingsModalRoute(null)}
                 />
               </MemoryRouter>
             </div>

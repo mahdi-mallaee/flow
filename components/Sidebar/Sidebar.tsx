@@ -148,6 +148,7 @@ const Sidebar = ({
           <span className="session-count-badge">{sessions.length}</span>
         </div>
         <button
+          type="button"
           className="new-session-btn"
           title="Create New Session"
           onClick={() => setIsCreating(true)}
@@ -175,6 +176,7 @@ const Sidebar = ({
           />
           <div className="input-actions">
             <button
+              type="button"
               className="confirm-btn"
               onClick={handleCreateSubmit}
               title="Save"
@@ -182,6 +184,7 @@ const Sidebar = ({
               <MdDone />
             </button>
             <button
+              type="button"
               className="cancel-btn"
               onClick={() => {
                 setIsCreating(false)
@@ -197,18 +200,29 @@ const Sidebar = ({
 
       {sessions.length > 4 && (
         <div className="sidebar-search">
-          <MdSearch />
+          <MdSearch aria-hidden="true" />
           <input
             type="text"
             placeholder="Filter sessions..."
+            aria-label="Filter sessions"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && filterText) {
+                setFilterText("")
+              }
+            }}
           />
           {filterText && (
-            <MdClose
-              className="clear-icon"
+            <button
+              type="button"
+              className="clear-search-btn"
+              title="Clear filter"
+              aria-label="Clear filter"
               onClick={() => setFilterText("")}
-            />
+            >
+              <MdClose />
+            </button>
           )}
         </div>
       )}
@@ -227,34 +241,35 @@ const Sidebar = ({
               </div>
 
               <div className="session-info">
-                {(session.isOpen || session.freeze || session.main) && (
+                <div className="session-name" title={session.title}>
+                  {session.title}
+                </div>
+                {(session.main || session.freeze || session.isOpen) && (
                   <div className="session-badges">
-                    {session.isOpen && (
-                      <span
-                        className="status-dot open"
-                        title={`Open in window #${session.windowId}`}
-                      />
+                    {session.main && (
+                      <span className="badge-icon main" title="Main Session">
+                        <MdPushPin />
+                      </span>
                     )}
                     {session.freeze && (
                       <span className="badge-icon freeze" title="Session Frozen">
                         <FaSnowflake />
                       </span>
                     )}
-                    {session.main && (
-                      <span className="badge-icon main" title="Main Session">
-                        <MdPushPin />
-                      </span>
+                    {session.isOpen && (
+                      <span
+                        className="status-dot open"
+                        title={`Open in window #${session.windowId}`}
+                      />
                     )}
                   </div>
                 )}
-                <div className="session-name" title={session.title}>
-                  {session.title}
-                </div>
               </div>
 
               <div className="session-hover-actions">
                 {openSessionHandler && (
                   <button
+                    type="button"
                     className="action-icon-btn"
                     title={session.isOpen ? "Focus Window" : "Open Session"}
                     onClick={(e) => {
@@ -267,6 +282,7 @@ const Sidebar = ({
                 )}
                 {deleteSessionHandler && (
                   <button
+                    type="button"
                     className="action-icon-btn delete"
                     title="Delete Session"
                     onClick={(e) => {
