@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState, type MouseEvent } from "react"
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type MouseEvent
+} from "react"
 import { BiWindowOpen } from "react-icons/bi"
 import {
   MdArrowBack,
@@ -33,6 +39,7 @@ import Toolbar from "~components/Toolbar"
 import useAlertMessage from "~hooks/useAlertMessage"
 import useSessions from "~hooks/useSessions"
 import store from "~store"
+import { TAB_GROUP_COLORS } from "~utils/constants"
 import type { Session, Tab, TabGroup, UnsavedWindow } from "~utils/types"
 import AboutUsView from "~views/AboutUsView"
 import AdditionalSettingsView from "~views/AdditionalSettingsView"
@@ -945,6 +952,7 @@ const SessionsTabPage = () => {
             onToggleViewMode={() =>
               setViewMode((m) => (m === "grid" ? "list" : "grid"))
             }
+            onChangeViewMode={setViewMode}
           />
 
           {searchInput ? (
@@ -962,12 +970,20 @@ const SessionsTabPage = () => {
                     {groupedData.groups.map(({ group, tabs }) => {
                       const isCollapsed = collapsedGroupIds.includes(group.id)
                       const isGroupDragOver = dragOverGroupId === group.id
+                      const groupAccent =
+                        TAB_GROUP_COLORS.find((c) => c.name === group.color)
+                          ?.hex ||
+                        group.color ||
+                        "var(--primary-color)"
                       return (
                         <div
                           className={`tab-group-container ${
-                            isGroupDragOver ? "drag-over" : ""
-                          }`}
+                            isCollapsed ? "collapsed" : ""
+                          } ${isGroupDragOver ? "drag-over" : ""}`}
                           key={group.id}
+                          style={
+                            { "--group-accent": groupAccent } as CSSProperties
+                          }
                           onDragOver={(e) => handleGroupDragOver(e, group.id)}
                           onDragLeave={(e) => handleGroupDragLeave(e, group.id)}
                           onDrop={(e) => handleGroupDrop(e, group.id)}
@@ -977,28 +993,29 @@ const SessionsTabPage = () => {
                               isGroupDragOver ? "drag-over" : ""
                             }`}
                             onClick={() => toggleGroupCollapse(group.id)}
-                            style={{
-                              borderLeftColor: group.color || "var(--primary-color)"
-                            }}
                           >
                             <div className="group-header-left">
                               <span className="collapse-arrow">
-                                {isCollapsed ? <MdChevronRight /> : <MdExpandMore />}
+                                {isCollapsed ? (
+                                  <MdChevronRight />
+                                ) : (
+                                  <MdExpandMore />
+                                )}
                               </span>
-                              <span
-                                className="group-color-dot"
-                                style={{
-                                  backgroundColor: group.color || "var(--primary-color)"
-                                }}
-                              />
-                              <span className="group-title">
-                                {group.title || "Unnamed Group"}
+                              <span className="group-pill">
+                                <span className="group-color-dot" />
+                                <span className="group-title">
+                                  {group.title || "Unnamed Group"}
+                                </span>
                               </span>
-                              <span className="group-count">({tabs.length})</span>
+                              <span className="group-count">
+                                {tabs.length} tab{tabs.length === 1 ? "" : "s"}
+                              </span>
                             </div>
 
                             <div className="group-header-actions">
                               <button
+                                type="button"
                                 className="group-action-btn"
                                 title="Edit group"
                                 onClick={(e) => {
@@ -1012,34 +1029,36 @@ const SessionsTabPage = () => {
                           </div>
 
                           {!isCollapsed && (
-                            <div
-                              className={`tabs-container ${
-                                viewMode === "list" ? "list-view" : ""
-                              }`}
-                            >
-                              {tabs.map((tab, i) => (
-                                <TabCard
-                                  key={tab.id || i}
-                                  tab={tab}
-                                  groupName={group.title}
-                                  groupColor={group.color}
-                                  isSelected={selectedTabIds.includes(tab.id)}
-                                  isSelectMode={
-                                    isSelectMode || selectedTabIds.length > 0
-                                  }
-                                  isDragging={draggedTab?.id === tab.id}
-                                  isDragOver={dragOverTabId === tab.id}
-                                  onDragStart={handleTabDragStart}
-                                  onDragEnd={handleTabDragEnd}
-                                  onDragOver={handleTabDragOver}
-                                  onDragLeave={handleTabDragLeave}
-                                  onDrop={handleTabDrop}
-                                  onToggleSelect={handleToggleSelectTab}
-                                  onClickHandler={() => handleTabCardClick(tab)}
-                                  onCloseHandler={handleCloseTab}
-                                  viewMode={viewMode}
-                                />
-                              ))}
+                            <div className="group-body">
+                              <div
+                                className={`tabs-container ${
+                                  viewMode === "list" ? "list-view" : ""
+                                }`}
+                              >
+                                {tabs.map((tab, i) => (
+                                  <TabCard
+                                    key={tab.id || i}
+                                    tab={tab}
+                                    isSelected={selectedTabIds.includes(tab.id)}
+                                    isSelectMode={
+                                      isSelectMode || selectedTabIds.length > 0
+                                    }
+                                    isDragging={draggedTab?.id === tab.id}
+                                    isDragOver={dragOverTabId === tab.id}
+                                    onDragStart={handleTabDragStart}
+                                    onDragEnd={handleTabDragEnd}
+                                    onDragOver={handleTabDragOver}
+                                    onDragLeave={handleTabDragLeave}
+                                    onDrop={handleTabDrop}
+                                    onToggleSelect={handleToggleSelectTab}
+                                    onClickHandler={() =>
+                                      handleTabCardClick(tab)
+                                    }
+                                    onCloseHandler={handleCloseTab}
+                                    viewMode={viewMode}
+                                  />
+                                ))}
+                              </div>
                             </div>
                           )}
                         </div>
@@ -1073,7 +1092,16 @@ const SessionsTabPage = () => {
                       >
                         {groupedData.groups.length > 0 && (
                           <div className="ungrouped-header">
-                            Ungrouped Tabs ({groupedData.ungroupedTabs.length})
+                            <span className="ungrouped-label">
+                              Ungrouped Tabs
+                            </span>
+                            <span className="ungrouped-count">
+                              {groupedData.ungroupedTabs.length}
+                            </span>
+                            <span
+                              className="ungrouped-rule"
+                              aria-hidden="true"
+                            />
                           </div>
                         )}
                         <div

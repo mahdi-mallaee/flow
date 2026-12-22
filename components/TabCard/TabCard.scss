@@ -5,9 +5,10 @@
   max-width: 100%;
   overflow: hidden;
   box-sizing: border-box;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 11px;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 13px;
+  min-height: 76px;
   background-color: var(--surface-color);
   color: var(--on-surface-color);
   border: 1px solid var(--outline-color);
@@ -15,7 +16,8 @@
   box-shadow: var(--shadow-xs);
   position: relative;
   transition: border-color var(--transition-fast),
-    box-shadow var(--transition-fast), background-color var(--transition-fast);
+    box-shadow var(--transition-fast), background-color var(--transition-fast),
+    transform var(--transition-fast);
   user-select: none;
   cursor: pointer;
 
@@ -24,7 +26,11 @@
     border-color: var(--outline-strong);
     box-shadow: var(--shadow-sm);
 
-    .checkbox-wrapper {
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-1px);
+    }
+
+    .leading-visual .checkbox-wrapper {
       opacity: 1;
     }
 
@@ -65,13 +71,13 @@
     background-color: var(--background-select-color);
     border-color: var(--primary-color);
 
-    .checkbox-wrapper {
+    .leading-visual .checkbox-wrapper {
       opacity: 1;
     }
   }
 
   &.select-mode {
-    .checkbox-wrapper {
+    .leading-visual .checkbox-wrapper {
       opacity: 1;
     }
   }
@@ -81,6 +87,7 @@
     cursor: grabbing;
     border-style: dashed;
     border-color: var(--primary-color);
+    transform: none;
   }
 
   &.drag-over {
@@ -89,63 +96,75 @@
     transform: translateY(-1px);
   }
 
-  .checkbox-wrapper {
+  .leading-visual {
+    position: relative;
+    width: 36px;
+    height: 36px;
     flex-shrink: 0;
-    opacity: 0;
-    transition: opacity var(--transition-fast);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    margin-top: 1px;
 
-    &.checked {
-      opacity: 1;
-    }
-
-    .custom-checkbox {
-      width: 17px;
-      height: 17px;
-      border-radius: var(--radius-xs);
-      border: 1.5px solid var(--outline-strong);
+    .favicon-wrapper {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--outline-color);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--background-color);
-      transition: background-color var(--transition-fast),
-        border-color var(--transition-fast);
 
-      svg {
-        font-size: 13px;
-        color: var(--on-primary-color);
+      img {
+        width: 20px;
+        height: 20px;
+        border-radius: 3px;
+        object-fit: contain;
+      }
+
+      .fallback-favicon {
+        font-size: 18px;
+        color: var(--on-background-variant-color);
+        opacity: 0.75;
       }
     }
 
-    &.checked .custom-checkbox {
-      background-color: var(--primary-color);
-      border-color: var(--primary-color);
-    }
-  }
+    .checkbox-wrapper {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-sm);
+      background-color: color-mix(in oklab, var(--surface-color) 90%, transparent);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
 
-  .favicon-wrapper {
-    flex-shrink: 0;
-    width: 26px;
-    height: 26px;
-    border-radius: var(--radius-xs);
-    background-color: var(--surface-subtle);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+      &.checked {
+        opacity: 1;
+      }
 
-    img {
-      width: 16px;
-      height: 16px;
-      border-radius: 3px;
-      object-fit: contain;
-    }
+      .custom-checkbox {
+        width: 18px;
+        height: 18px;
+        border-radius: var(--radius-xs);
+        border: 1.5px solid var(--outline-strong);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface-color);
+        transition: background-color var(--transition-fast),
+          border-color var(--transition-fast);
 
-    .fallback-favicon {
-      font-size: 16px;
-      color: var(--on-background-variant-color);
-      opacity: 0.75;
+        svg {
+          font-size: 13px;
+          color: var(--on-primary-color);
+        }
+      }
+
+      &.checked .custom-checkbox {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+      }
     }
   }
 
@@ -156,36 +175,56 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 5px;
 
     .title-row {
+      display: flex;
+      align-items: flex-start;
+      min-width: 0;
+      max-width: 100%;
+
+      .title {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        white-space: normal;
+        word-break: break-word;
+        flex: 1;
+        min-width: 0;
+        color: var(--on-surface-color);
+      }
+    }
+
+    .meta-row {
       display: flex;
       align-items: center;
       gap: 6px;
       min-width: 0;
       max-width: 100%;
-      overflow: hidden;
 
-      .title {
-        font-size: 12.5px;
-        font-weight: 500;
+      .url {
+        font-size: 11.5px;
+        color: var(--on-background-variant-color);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        flex: 1;
         min-width: 0;
-        color: var(--on-surface-color);
+        flex: 1;
       }
 
       .pinned-badge {
         display: inline-flex;
         align-items: center;
         gap: 3px;
-        font-size: 10px;
+        font-size: 9.5px;
         font-weight: 600;
         letter-spacing: 0.03em;
         text-transform: uppercase;
-        padding: 1px 6px;
+        padding: 1px 5px;
         border-radius: var(--radius-xs);
         background-color: color-mix(in oklab, #f59e0b 14%, transparent);
         color: #b45309;
@@ -197,54 +236,51 @@
           border-color var(--transition-fast);
 
         .pin-icon {
-          font-size: 11px;
+          font-size: 10px;
           transform: rotate(-30deg);
         }
       }
 
       .group-badge {
-        font-size: 10px;
+        font-size: 9.5px;
         font-weight: 600;
         letter-spacing: 0.03em;
-        padding: 1px 6px;
+        padding: 1px 5px;
         border-radius: var(--radius-xs);
         border: 1px solid currentColor;
         white-space: nowrap;
         flex-shrink: 0;
-        max-width: 120px;
+        max-width: 110px;
         overflow: hidden;
         text-overflow: ellipsis;
         text-transform: uppercase;
         line-height: 1.3;
       }
     }
-
-    .url {
-      font-size: 11px;
-      color: var(--on-background-variant-color);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-      max-width: 100%;
-      display: block;
-    }
   }
 
   .tab-actions {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 8px;
     display: flex;
     align-items: center;
-    gap: 3px;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-sm);
+    background-color: color-mix(in oklab, var(--surface-color) 94%, transparent);
+    border: 1px solid var(--outline-color);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(6px);
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--transition-fast);
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
     flex-shrink: 0;
-    position: relative;
 
     .tab-action-btn {
       appearance: none;
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -262,39 +298,60 @@
         color: var(--on-surface-color);
       }
 
+      &.copy-btn.copied {
+        background-color: var(--primary-soft);
+        color: var(--on-surface-color);
+      }
+
       &.close-btn:hover {
         background-color: var(--danger-soft);
         color: var(--danger-color);
       }
-
-      &.copy-btn {
-        position: relative;
-      }
-    }
-
-    .copied-tooltip {
-      position: absolute;
-      top: -24px;
-      inset-inline-end: 0;
-      background-color: var(--primary-color);
-      color: var(--on-primary-color);
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: var(--radius-xs);
-      white-space: nowrap;
-      box-shadow: var(--shadow-xs);
     }
   }
 
   &.list {
-    padding: 5px 10px;
-    height: 40px;
+    padding: 6px 12px;
+    min-height: 42px;
+    height: 42px;
+    align-items: center;
     border-radius: var(--radius-sm);
 
-    .favicon-wrapper {
-      width: 24px;
-      height: 24px;
+    &:hover,
+    &:focus-within {
+      transform: none;
+    }
+
+    .leading-visual {
+      width: auto;
+      height: auto;
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .checkbox-wrapper {
+        order: -1;
+        position: static;
+        inset: auto;
+        background: transparent;
+        backdrop-filter: none;
+      }
+
+      .favicon-wrapper {
+        width: 26px;
+        height: 26px;
+        border-radius: var(--radius-xs);
+
+        img {
+          width: 16px;
+          height: 16px;
+        }
+
+        .fallback-favicon {
+          font-size: 15px;
+        }
+      }
     }
 
     .info {
@@ -303,15 +360,39 @@
       gap: 16px;
 
       .title-row {
-        flex: 1;
+        flex: 1.25;
         min-width: 0;
+        align-items: center;
+
+        .title {
+          display: block;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+          -webkit-line-clamp: unset;
+          font-size: 12.5px;
+          font-weight: 500;
+        }
       }
 
-      .url {
-        flex: 1;
-        min-width: 0;
-        text-align: start;
+      .meta-row {
+        flex: 0.75;
+        justify-content: flex-start;
+
+        .url {
+          text-align: start;
+        }
       }
+    }
+
+    .tab-actions {
+      position: static;
+      top: auto;
+      inset-inline-end: auto;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
     }
   }
 }
