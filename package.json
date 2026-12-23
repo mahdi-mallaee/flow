@@ -1,7 +1,7 @@
 {
   "name": "flow",
   "displayName": "Flow - Tab Manager",
-  "version": "1.2.9",
+  "version": "1.3.0",
   "description": "A new way to manage chrome tabs and windows easily.",
   "author": "Mahdi Mallaee",
   "packageManager": "pnpm@8.10.3",
@@ -58,6 +58,21 @@
       "history",
       "downloads",
       "system.display"
-    ]
+    ],
+    "overrides": {
+      "firefox": {
+        "permissions": [
+          "storage",
+          "tabs",
+          "unlimitedStorage",
+          "contextMenus",
+          "alarms"
+        ],
+        "optional_permissions": [
+          "history",
+          "downloads"
+        ]
+      }
+    }
   }
 }

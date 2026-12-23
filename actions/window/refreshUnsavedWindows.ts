@@ -12,7 +12,11 @@ const refreshUnsavedWindows = async (onlyGet = false): Promise<UnsavedWindow[]> 
   const unsavedWindows: UnsavedWindow[] = []
   const windows = await chrome.windows.getAll({ populate: true })
 
-  const sessionWindowIds = new Set(sessions.map(session => session.windowId))
+  const sessionWindowIds = new Set(
+    sessions
+      .filter((session) => session.isOpen && session.windowId > 0)
+      .map((session) => session.windowId)
+  )
 
   for (const window of windows) {
     if (!sessionWindowIds.has(window.id)) {

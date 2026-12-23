@@ -347,4 +347,75 @@ test.describe("Session lifecycle and sync", () => {
       })
       .toBe(true)
   })
+
+  test("removes the last tab from a closed session and clears stale windowId", async ({
+    context,
+    extensionId,
+    serviceWorker
+  }) => {
+    const sessionsPage = await openExtensionPage(
+      context,
+      extensionId,
+      "tabs/sessions.html"
+    )
+
+    await sessionsPage.locator("button.new-session-btn").click()
+    const nameInput = sessionsPage.locator('input[placeholder="Session name..."]')
+    await nameInput.fill("Temp Closed")
+    await nameInput.press("Enter")
+
+    await expect(
+      sessionsPage.locator(".sidebar .session-name", {
+        hasText: "Temp Closed"
+      })
+    ).toBeVisible()
+
+    await sessionsPage.bringToFront()
+    const closeWindowBtn = sessionsPage.locator(
+      'button[title="Close Session Window"]'
+    )
+    await expect(closeWindowBtn).toBeVisible()
+    await closeWindowBtn.click()
+
+    const basics =
+      (await readStore<BasicSessionRecord[]>(serviceWorker, "basicSessions")) ??
+      []
+    const target = basics.find((s) => s.title === "Temp Closed")
+    expect(target).toBeDefined()
+    const sessionId = target!.id
+
+    await expect
+      .poll(async () => {
+        const opens =
+          (await readStore<OpenSessionRecord[]>(
+            serviceWorker,
+            "openSessions"
+          )) ?? []
+        const entry = opens.find((o) => o.sessionId === sessionId)
+        return entry ? { isOpen: entry.isOpen, windowId: entry.windowId } : null
+      })
+      .toEqual({ isOpen: false, windowId: -1 })
+
+    const tabCard = sessionsPage.locator(".tab-card").first()
+    await expect(tabCard).toBeVisible()
+    await tabCard.hover()
+    await tabCard.locator('button[title="Remove Tab"]').click()
+
+    await expect
+      .poll(async () => {
+        const allTabs =
+          (await readStore<SessionTabsRecord[]>(
+            serviceWorker,
+            "sessionsTabs"
+          )) ?? []
+        return allTabs.find((s) => s.sessionId === sessionId)?.tabs.length ?? -1
+      })
+      .toBe(0)
+
+    await expect(
+      sessionsPage.locator(".empty-tabs-state", {
+        hasText: "This session has no tabs"
+      })
+    ).toBeVisible()
+  })
 })

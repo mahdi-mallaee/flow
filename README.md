@@ -19,17 +19,27 @@ git clone https://github.com/mahdi-mallaee/flow.git
 
 then install the packages
 ```bash
-npm i
+pnpm install
 ```
 
 dev server command
- ```bash
- npm run dev
- ```
-
-building an unpacked chrome extenstion
 ```bash
-npm run build
+pnpm dev
+```
+
+building an unpacked chrome extension
+```bash
+pnpm build
+```
+
+building an unpacked firefox extension
+```bash
+pnpm firefox
+```
+
+running Playwright E2E tests
+```bash
+pnpm test:e2e
 ```
 
 extension should be loaded in chrome dev mode afterward by clicking on load unpacked button and selecting on of the below directories in extensions page
@@ -110,6 +120,12 @@ Why Flow?
 Give Flow a try and experience a clutter-free browsing environment. Your feedback is invaluable in making Flow even better!
 
 What's new?
+1.3.0
+• Redesigned Workspace (Session Manager) with Tab Groups, drag-and-drop organization, batch actions, List/Grid views, lean wide TabCards, and cross-session search
+• Refreshed compact popup UI, quick search highlights, sticky header, labeled session menu with Close Window and hints, and modernized 4-theme design system
+• Faster popup startup and improved Chrome & Firefox MV3 reliability (fixed Firefox manifest overrides, onInstalled, tab update ordering, stale window IDs, and partition-safe reordering)
+• Added Playwright E2E test suite and GitHub Actions CI/CD release pipeline
+
 1.2.8
 • Added session badge
 • Removed the unsaved window popup

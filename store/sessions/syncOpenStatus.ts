@@ -41,8 +41,18 @@ const syncOpenStatus = async (openWindowIds: Set<number>): Promise<void> => {
     const current = nextOpens[existingIndex]
     const shouldBeOpen =
       current.windowId > 0 && openWindowIds.has(current.windowId)
-    if (current.isOpen !== shouldBeOpen) {
-      nextOpens[existingIndex] = { ...current, isOpen: shouldBeOpen }
+    if (shouldBeOpen && !current.isOpen) {
+      nextOpens[existingIndex] = { ...current, isOpen: true }
+      changed = true
+    } else if (
+      !shouldBeOpen &&
+      (current.isOpen || current.windowId !== WINDOWID_NONE)
+    ) {
+      nextOpens[existingIndex] = {
+        ...current,
+        isOpen: false,
+        windowId: WINDOWID_NONE
+      }
       changed = true
     }
   }
