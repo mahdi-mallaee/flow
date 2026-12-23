@@ -1,81 +1,168 @@
 .sessions-container {
   display: flex;
   flex-direction: column;
+  padding: 0;
+  gap: 0;
   flex: 1;
-  overflow: hidden;
 
-  .limit-number {
-    background-color: var(--alert-warning);
-    font-size: 12px;
-    padding: 4px;
+  .section-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    background-color: var(--surface-subtle);
+    border-bottom: 1px solid var(--outline-color);
+    flex-shrink: 0;
 
-    svg {
-      font-size: 22px;
-      padding: 4px;
-      cursor: pointer;
+    .section-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-  }
 
-  .sessions {
-    overflow-y: auto;
-    padding-left: 1px;
-    margin-right: 2px;
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-background-variant-color);
+    }
+
+    .section-count {
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 15px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-color);
+      color: var(--on-background-variant-color);
+      border: 1px solid var(--outline-color);
+    }
   }
 
   .new-session-button {
-    display: flex;
-    padding: 12px 8px;
+    appearance: none;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    gap: 2px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: var(--radius-xs);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--on-surface-color);
     cursor: pointer;
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color var(--transition-fast),
+      border-color var(--transition-fast);
 
     svg {
-      width: 20px;
-      height: 20px;
+      width: 14px;
+      height: 14px;
     }
 
     &:hover {
-      background-color: var(--background-hover-color);
-
-      span {
-        text-decoration: underline;
-      }
+      background-color: var(--primary-soft);
+      border-color: color-mix(in oklab, var(--primary-color) 60%, transparent);
     }
   }
 
-  .session-reorder-container {
-    flex: 1;
+  .limit-number {
+    background-color: var(--alert-warning);
+    border-bottom: 1px solid color-mix(in oklab, #d97706 30%, transparent);
+    font-size: 11px;
+    padding: 5px 8px 5px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .sessions {
     display: flex;
     flex-direction: column;
+    gap: 0;
   }
 
   .get-session-title-container {
     display: flex;
-    padding: 12px;
+    padding: 5px 8px 5px 10px;
     align-items: center;
-    gap: 8px;
-    height: 44px;
+    gap: 6px;
+    min-height: 40px;
+    background-color: var(--surface-color);
+    border-bottom: 1px solid var(--primary-color);
 
     input {
-      background-color: var(--background-color);
-      color: var(--on-background-color);
-    }
-
-    input {
-      flex-grow: 1;
+      flex: 1;
+      min-width: 0;
+      height: 26px;
+      padding: 0 2px;
       border: none;
       outline: none;
+      background: transparent;
+      color: var(--on-background-color);
+      font-size: 12.5px;
+
+      &::placeholder {
+        color: var(--on-background-disabled-color);
+      }
     }
 
-    button {
-      flex-shrink: 0;
+    .confirm-btn {
+      background-color: var(--primary-color);
+      color: var(--on-primary-color);
+
+      &:hover {
+        background-color: var(--primary-hover);
+      }
+    }
+  }
+
+  .empty-sessions-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+    padding: 36px 24px;
+
+    .empty-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background-color: var(--primary-soft);
+      color: var(--on-surface-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .empty-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--on-surface-color);
+    }
+
+    .empty-desc {
+      font-size: 11.5px;
+      color: var(--on-background-variant-color);
+      line-height: 1.45;
+      max-width: 240px;
     }
   }
 }

@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState, type MouseEvent } from "react"
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type MouseEvent
+} from "react"
 import { BiWindowOpen } from "react-icons/bi"
 import {
   MdArrowBack,
@@ -6,9 +12,11 @@ import {
   MdClose,
   MdEdit,
   MdExpandMore,
+  MdHistory,
   MdLayersClear,
   MdOutlineDelete,
   MdPublic,
+  MdSearch,
   MdTune
 } from "react-icons/md"
 import {
@@ -31,6 +39,7 @@ import Toolbar from "~components/Toolbar"
 import useAlertMessage from "~hooks/useAlertMessage"
 import useSessions from "~hooks/useSessions"
 import store from "~store"
+import { TAB_GROUP_COLORS } from "~utils/constants"
 import type { Session, Tab, TabGroup, UnsavedWindow } from "~utils/types"
 import AboutUsView from "~views/AboutUsView"
 import AdditionalSettingsView from "~views/AdditionalSettingsView"
@@ -52,7 +61,9 @@ const SessionsTabPage = () => {
   const [isSelectMode, setIsSelectMode] = useState<boolean>(false)
   const [selectedTabIds, setSelectedTabIds] = useState<number[]>([])
   const [collapsedGroupIds, setCollapsedGroupIds] = useState<number[]>([])
-  const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false)
+  const [settingsModalRoute, setSettingsModalRoute] = useState<string | null>(
+    null
+  )
   const [sessionToDelete, setSessionToDelete] = useState<Session | null>(null)
   const [draggedTab, setDraggedTab] = useState<Tab | null>(null)
   const [dragOverTabId, setDragOverTabId] = useState<number | null>(null)
@@ -76,9 +87,17 @@ const SessionsTabPage = () => {
     return sessions.find((s) => s.id === selectedSessionId) || sessions[0]
   }, [sessions, selectedSessionId])
 
-  // Sync initial selected session on load
+  // Sync initial selected session on load (honors ?sessionId=... deep-link)
   useEffect(() => {
     if (!selectedSessionId && sessions.length > 0) {
+      const requestedId = new URLSearchParams(window.location.search).get(
+        "sessionId"
+      )
+      if (requestedId && sessions.some((s) => s.id === requestedId)) {
+        setSelectedSessionId(requestedId)
+        return
+      }
+
       chrome.windows.getCurrent().then((window) => {
         if (actions.window.checkId(window.id)) {
           const matching = sessions.find((s) => s.windowId === window.id)
@@ -94,6 +113,22 @@ const SessionsTabPage = () => {
   useEffect(() => {
     setSelectedTabIds([])
   }, [selectedSessionId])
+
+  // Close open modals on Escape
+  useEffect(() => {
+    if (!sessionToDelete && !settingsModalRoute) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (sessionToDelete) {
+          setSessionToDelete(null)
+        } else if (settingsModalRoute) {
+          setSettingsModalRoute(null)
+        }
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [sessionToDelete, settingsModalRoute])
 
   // --- Session Handlers ---
   const handleSelectSession = (session: Session) => {
@@ -425,8 +460,11 @@ const SessionsTabPage = () => {
   }
 
   const handleCloseSessionWindow = async () => {
-    if (selectedSession?.isOpen && actions.window.checkId(selectedSession.windowId)) {
-      await chrome.windows.remove(selectedSession.windowId)
+    if (
+      selectedSession?.isOpen &&
+      actions.window.checkId(selectedSession.windowId)
+    ) {
+      await actions.window.close(selectedSession.windowId)
     }
   }
 
@@ -844,14 +882,52 @@ const SessionsTabPage = () => {
             <div className="logo-section">
               <Logo />
               <div className="app-name">Flow</div>
-              <span className="app-subtitle">Session Manager</span>
+              <span className="app-subtitle">Workspace</span>
+            </div>
+
+            <div className="header-searchbar">
+              <MdSearch className="search-icon" aria-hidden="true" />
+              <input
+                type="text"
+                placeholder="Search tabs across sessions..."
+                aria-label="Search tabs across sessions"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && searchInput) {
+                    setSearchInput("")
+                  }
+                }}
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  className="clear-search-btn"
+                  onClick={() => setSearchInput("")}
+                  title="Clear search"
+                  aria-label="Clear search"
+                >
+                  <MdClose />
+                </button>
+              )}
             </div>
 
             <div className="header-actions">
               <button
+                type="button"
+                className="header-icon-btn"
+                title="Backups"
+                aria-label="Backups"
+                onClick={() => setSettingsModalRoute("/backups")}
+              >
+                <MdHistory />
+              </button>
+              <button
+                type="button"
                 className="header-icon-btn"
                 title="Settings"
-                onClick={() => setShowSettingsModal(true)}
+                aria-label="Settings"
+                onClick={() => setSettingsModalRoute("/settings")}
               >
                 <MdTune />
               </button>
@@ -860,8 +936,6 @@ const SessionsTabPage = () => {
 
           <Toolbar
             session={selectedSession}
-            searchInput={searchInput}
-            setSearchInput={setSearchInput}
             onRenameSession={handleRenameSession}
             onColorChange={handleColorChange}
             onCreateGroup={() => handleOpenCreateGroup()}
@@ -878,6 +952,7 @@ const SessionsTabPage = () => {
             onToggleViewMode={() =>
               setViewMode((m) => (m === "grid" ? "list" : "grid"))
             }
+            onChangeViewMode={setViewMode}
           />
 
           {searchInput ? (
@@ -895,12 +970,20 @@ const SessionsTabPage = () => {
                     {groupedData.groups.map(({ group, tabs }) => {
                       const isCollapsed = collapsedGroupIds.includes(group.id)
                       const isGroupDragOver = dragOverGroupId === group.id
+                      const groupAccent =
+                        TAB_GROUP_COLORS.find((c) => c.name === group.color)
+                          ?.hex ||
+                        group.color ||
+                        "var(--primary-color)"
                       return (
                         <div
                           className={`tab-group-container ${
-                            isGroupDragOver ? "drag-over" : ""
-                          }`}
+                            isCollapsed ? "collapsed" : ""
+                          } ${isGroupDragOver ? "drag-over" : ""}`}
                           key={group.id}
+                          style={
+                            { "--group-accent": groupAccent } as CSSProperties
+                          }
                           onDragOver={(e) => handleGroupDragOver(e, group.id)}
                           onDragLeave={(e) => handleGroupDragLeave(e, group.id)}
                           onDrop={(e) => handleGroupDrop(e, group.id)}
@@ -910,28 +993,29 @@ const SessionsTabPage = () => {
                               isGroupDragOver ? "drag-over" : ""
                             }`}
                             onClick={() => toggleGroupCollapse(group.id)}
-                            style={{
-                              borderLeftColor: group.color || "var(--primary-color)"
-                            }}
                           >
                             <div className="group-header-left">
                               <span className="collapse-arrow">
-                                {isCollapsed ? <MdChevronRight /> : <MdExpandMore />}
+                                {isCollapsed ? (
+                                  <MdChevronRight />
+                                ) : (
+                                  <MdExpandMore />
+                                )}
                               </span>
-                              <span
-                                className="group-color-dot"
-                                style={{
-                                  backgroundColor: group.color || "var(--primary-color)"
-                                }}
-                              />
-                              <span className="group-title">
-                                {group.title || "Unnamed Group"}
+                              <span className="group-pill">
+                                <span className="group-color-dot" />
+                                <span className="group-title">
+                                  {group.title || "Unnamed Group"}
+                                </span>
                               </span>
-                              <span className="group-count">({tabs.length})</span>
+                              <span className="group-count">
+                                {tabs.length} tab{tabs.length === 1 ? "" : "s"}
+                              </span>
                             </div>
 
                             <div className="group-header-actions">
                               <button
+                                type="button"
                                 className="group-action-btn"
                                 title="Edit group"
                                 onClick={(e) => {
@@ -945,34 +1029,36 @@ const SessionsTabPage = () => {
                           </div>
 
                           {!isCollapsed && (
-                            <div
-                              className={`tabs-container ${
-                                viewMode === "list" ? "list-view" : ""
-                              }`}
-                            >
-                              {tabs.map((tab, i) => (
-                                <TabCard
-                                  key={tab.id || i}
-                                  tab={tab}
-                                  groupName={group.title}
-                                  groupColor={group.color}
-                                  isSelected={selectedTabIds.includes(tab.id)}
-                                  isSelectMode={
-                                    isSelectMode || selectedTabIds.length > 0
-                                  }
-                                  isDragging={draggedTab?.id === tab.id}
-                                  isDragOver={dragOverTabId === tab.id}
-                                  onDragStart={handleTabDragStart}
-                                  onDragEnd={handleTabDragEnd}
-                                  onDragOver={handleTabDragOver}
-                                  onDragLeave={handleTabDragLeave}
-                                  onDrop={handleTabDrop}
-                                  onToggleSelect={handleToggleSelectTab}
-                                  onClickHandler={() => handleTabCardClick(tab)}
-                                  onCloseHandler={handleCloseTab}
-                                  viewMode={viewMode}
-                                />
-                              ))}
+                            <div className="group-body">
+                              <div
+                                className={`tabs-container ${
+                                  viewMode === "list" ? "list-view" : ""
+                                }`}
+                              >
+                                {tabs.map((tab, i) => (
+                                  <TabCard
+                                    key={tab.id || i}
+                                    tab={tab}
+                                    isSelected={selectedTabIds.includes(tab.id)}
+                                    isSelectMode={
+                                      isSelectMode || selectedTabIds.length > 0
+                                    }
+                                    isDragging={draggedTab?.id === tab.id}
+                                    isDragOver={dragOverTabId === tab.id}
+                                    onDragStart={handleTabDragStart}
+                                    onDragEnd={handleTabDragEnd}
+                                    onDragOver={handleTabDragOver}
+                                    onDragLeave={handleTabDragLeave}
+                                    onDrop={handleTabDrop}
+                                    onToggleSelect={handleToggleSelectTab}
+                                    onClickHandler={() =>
+                                      handleTabCardClick(tab)
+                                    }
+                                    onCloseHandler={handleCloseTab}
+                                    viewMode={viewMode}
+                                  />
+                                ))}
+                              </div>
                             </div>
                           )}
                         </div>
@@ -1006,7 +1092,16 @@ const SessionsTabPage = () => {
                       >
                         {groupedData.groups.length > 0 && (
                           <div className="ungrouped-header">
-                            Ungrouped Tabs ({groupedData.ungroupedTabs.length})
+                            <span className="ungrouped-label">
+                              Ungrouped Tabs
+                            </span>
+                            <span className="ungrouped-count">
+                              {groupedData.ungroupedTabs.length}
+                            </span>
+                            <span
+                              className="ungrouped-rule"
+                              aria-hidden="true"
+                            />
                           </div>
                         )}
                         <div
@@ -1144,18 +1239,21 @@ const SessionsTabPage = () => {
         )}
 
         {/* Settings Modal */}
-        {showSettingsModal && (
+        {settingsModalRoute && (
           <div
             className="modal-backdrop"
-            onClick={() => setShowSettingsModal(false)}
+            onClick={() => setSettingsModalRoute(null)}
           >
             <div
               className="modal-content settings-modal"
               onClick={(e) => e.stopPropagation()}
             >
-              <MemoryRouter initialEntries={["/settings"]}>
+              <MemoryRouter
+                key={settingsModalRoute}
+                initialEntries={[settingsModalRoute]}
+              >
                 <SettingsModalContent
-                  onClose={() => setShowSettingsModal(false)}
+                  onClose={() => setSettingsModalRoute(null)}
                 />
               </MemoryRouter>
             </div>

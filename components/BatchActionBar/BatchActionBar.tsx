@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { BiWindowOpen } from "react-icons/bi"
 import {
   MdClose,
@@ -37,6 +37,33 @@ const BatchActionBar = ({
 }: BatchActionBarProps) => {
   const [showMoveDropdown, setShowMoveDropdown] = useState(false)
   const [copied, setCopied] = useState(false)
+  const moveDropdownRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (!showMoveDropdown) return
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        moveDropdownRef.current &&
+        !moveDropdownRef.current.contains(event.target as Node)
+      ) {
+        setShowMoveDropdown(false)
+      }
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowMoveDropdown(false)
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside)
+    window.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+      window.removeEventListener("keydown", handleKeyDown)
+    }
+  }, [showMoveDropdown])
 
   const otherSessions = allSessions.filter((s) => s.id !== currentSessionId)
   const isAllSelected = selectedTabs.length === totalTabsCount && totalTabsCount > 0
@@ -97,7 +124,7 @@ const BatchActionBar = ({
           </button>
         )}
 
-        <div className="move-dropdown-wrapper">
+        <div className="move-dropdown-wrapper" ref={moveDropdownRef}>
           <button
             className={`batch-btn ${showMoveDropdown ? "active" : ""}`}
             title="Move selected tabs to another session"

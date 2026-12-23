@@ -1,43 +1,105 @@
 .tab-item {
-  padding: 4px 8px;
+  padding: 8px 10px;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  transition: background-color var(--transition-fast);
+
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--outline-color);
+  }
 
   &:hover {
     background-color: var(--background-hover-color);
   }
 
-  &.selected,
-  &:active {
-    background-color: var(--background-select-color);
+  &.selected {
+    background-color: var(--primary-soft);
   }
 
   &:active {
-    opacity: 0.8;
+    opacity: 0.88;
   }
 
-  img {
+  .tab-select-checkbox {
+    appearance: none;
     width: 18px;
     height: 18px;
+    padding: 0;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--outline-strong);
+    background-color: var(--surface-color);
+    color: var(--on-primary-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color var(--transition-fast),
+      border-color var(--transition-fast);
+
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    &:hover {
+      border-color: var(--primary-color);
+    }
+
+    &.checked {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+  }
+
+  .tab-favicon {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--on-background-variant-color);
+
+    img {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      object-fit: contain;
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
   }
 
   .tab-details-container {
-    width: 100%;
-    overflow: hidden;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
   }
 
-  .url,
-  .title {
+  .title,
+  .url {
     width: 100%;
     overflow: hidden;
-    text-wrap: nowrap;
+    white-space: nowrap;
     text-overflow: ellipsis;
   }
 
+  .title {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--on-surface-color);
+  }
+
   .url {
+    font-size: 11px;
     color: var(--on-background-variant-color);
-    padding-left: 4px;
   }
 }

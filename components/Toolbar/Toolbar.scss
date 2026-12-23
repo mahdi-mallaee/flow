@@ -1,107 +1,26 @@
 .toolbar-container {
   display: flex;
   flex-direction: column;
-  background-color: var(--surface-color);
+  background: linear-gradient(
+    90deg,
+    color-mix(
+        in oklab,
+        var(--session-accent, var(--primary-color)) 7%,
+        var(--surface-color)
+      )
+      0%,
+    var(--surface-color) 42%
+  );
   color: var(--on-surface-color);
   border-bottom: 1px solid var(--outline-color);
   flex-shrink: 0;
-
-  .toolbar-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 10px 20px;
-    border-bottom: 1px solid var(--outline-color);
-
-    .searchbar {
-      flex: 1;
-      max-width: 480px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background-color: var(--background-color);
-      border: 1px solid var(--outline-color);
-      border-radius: 8px;
-      height: 36px;
-      padding: 0 10px;
-
-      .search-icon {
-        font-size: 18px;
-        color: var(--on-background-variant-color);
-      }
-
-      input {
-        flex: 1;
-        border: none;
-        outline: none;
-        background: transparent;
-        color: var(--on-background-color);
-        font-size: 13px;
-
-        &::placeholder {
-          color: var(--on-background-variant-color);
-        }
-      }
-
-      .clear-search-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 0;
-        display: flex;
-        align-items: center;
-        color: var(--on-background-variant-color);
-        font-size: 16px;
-
-        &:hover {
-          color: var(--on-background-color);
-        }
-      }
-    }
-
-    .view-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-
-      .view-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 10px;
-        border-radius: 6px;
-        border: 1px solid var(--outline-color);
-        background-color: var(--background-color);
-        color: var(--on-background-color);
-        cursor: pointer;
-        font-size: 12px;
-        font-weight: 500;
-        transition: all 0.12s ease;
-
-        svg {
-          font-size: 15px;
-        }
-
-        &:hover {
-          background-color: var(--icon-button-hover);
-        }
-
-        &.active {
-          background-color: var(--primary-color);
-          color: var(--on-primary-color);
-          border-color: var(--primary-color);
-        }
-      }
-    }
-  }
 
   .toolbar-session-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 10px 20px;
+    padding: 14px 24px;
     flex-wrap: wrap;
 
     .session-identity {
@@ -114,43 +33,60 @@
       .color-picker-wrapper {
         position: relative;
         flex-shrink: 0;
+        display: flex;
+        align-items: center;
 
         .color-badge {
-          width: 20px;
-          height: 20px;
-          border-radius: 6px;
+          appearance: none;
+          padding: 0;
+          width: 22px;
+          height: 22px;
+          border-radius: var(--radius-sm);
           cursor: pointer;
-          border: 1.5px solid var(--outline-color);
-          transition: transform 0.15s ease;
+          border: 1.5px solid color-mix(in oklab, var(--on-surface-color) 16%, transparent);
+          box-shadow: var(--shadow-xs);
+          transition: transform var(--transition-fast);
 
           &:hover {
-            transform: scale(1.15);
+            transform: scale(1.1);
           }
         }
 
         .color-picker-popover {
           position: absolute;
           top: calc(100% + 8px);
-          left: 0;
+          inset-inline-start: 0;
           background-color: var(--surface-color);
           border: 1px solid var(--outline-color);
-          border-radius: 8px;
+          border-radius: var(--radius-md);
           padding: 6px;
           display: flex;
           gap: 6px;
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+          box-shadow: var(--shadow-popover);
           z-index: 40;
 
           .color-swatch {
+            appearance: none;
+            padding: 0;
             width: 22px;
             height: 22px;
             border-radius: 50%;
             cursor: pointer;
             border: 2px solid transparent;
-            transition: transform 0.12s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--tab-indicator-color);
+            transition: transform var(--transition-fast),
+              border-color var(--transition-fast);
+
+            svg {
+              width: 12px;
+              height: 12px;
+            }
 
             &:hover {
-              transform: scale(1.18);
+              transform: scale(1.12);
             }
 
             &.active {
@@ -160,81 +96,113 @@
         }
       }
 
+      .identity-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+      }
+
       .title-display-area {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         min-width: 0;
 
         .session-title {
-          font-size: 17px;
+          font-size: 19px;
           font-weight: 700;
-          letter-spacing: -0.3px;
+          letter-spacing: -0.025em;
+          line-height: 1.2;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+          color: var(--on-surface-color);
         }
 
         .title-edit-btn {
+          appearance: none;
           background: none;
           border: none;
           cursor: pointer;
-          padding: 3px;
-          display: flex;
+          width: 24px;
+          height: 24px;
+          display: inline-flex;
           align-items: center;
+          justify-content: center;
           color: var(--on-background-variant-color);
-          border-radius: 4px;
+          border-radius: var(--radius-xs);
+          flex-shrink: 0;
+          opacity: 0.45;
+          transition: opacity var(--transition-fast),
+            background-color var(--transition-fast),
+            color var(--transition-fast);
 
           &:hover {
-            background-color: var(--icon-button-hover);
+            background-color: var(--background-hover-color);
             color: var(--on-surface-color);
+            opacity: 1;
           }
 
           svg {
             font-size: 15px;
           }
         }
+
+        &:hover .title-edit-btn,
+        &:focus-within .title-edit-btn {
+          opacity: 1;
+        }
       }
 
       .inline-title-editor {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
 
         input {
           height: 30px;
-          padding: 0 8px;
-          border-radius: 4px;
+          padding: 0 9px;
+          border-radius: var(--radius-xs);
           border: 1px solid var(--primary-color);
-          background-color: var(--background-color);
+          background-color: var(--surface-color);
           color: var(--on-background-color);
-          font-size: 14px;
+          font-size: 15px;
           font-weight: 600;
           outline: none;
         }
 
         .editor-btn {
+          appearance: none;
           width: 26px;
           height: 26px;
-          display: flex;
+          display: inline-flex;
           align-items: center;
           justify-content: center;
           border: none;
           background: transparent;
-          border-radius: 4px;
+          border-radius: var(--radius-xs);
           cursor: pointer;
           color: var(--on-surface-color);
+          transition: background-color var(--transition-fast),
+            color var(--transition-fast);
 
           &:hover {
-            background-color: var(--icon-button-hover);
+            background-color: var(--background-hover-color);
           }
 
-          &.confirm:hover {
-            color: #2e7d32;
+          &.confirm {
+            background-color: var(--primary-color);
+            color: var(--on-primary-color);
+
+            &:hover {
+              background-color: var(--primary-hover);
+            }
           }
 
           &.cancel:hover {
-            color: var(--on-background-warning-color);
+            background-color: var(--danger-soft);
+            color: var(--danger-color);
           }
 
           svg {
@@ -243,39 +211,44 @@
         }
       }
 
-      .session-meta-tags {
+      .session-meta-row {
         display: flex;
         align-items: center;
         gap: 6px;
-        flex-shrink: 0;
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--on-background-variant-color);
 
-        .meta-tag {
-          font-size: 11px;
-          padding: 2px 7px;
-          border-radius: 4px;
-          background-color: var(--background-color);
-          border: 1px solid var(--outline-color);
-          color: var(--on-background-variant-color);
-          font-weight: 500;
+        .meta-status {
           display: inline-flex;
           align-items: center;
           gap: 5px;
+          font-weight: 500;
 
-          &.status-open {
-            color: #2e7d32;
-            border-color: #81c784;
+          &.open {
+            color: var(--status-open);
+            font-weight: 600;
 
             .status-dot {
               width: 6px;
               height: 6px;
               border-radius: 50%;
-              background-color: #4caf50;
+              background-color: var(--status-open);
             }
           }
 
-          &.status-closed {
+          &.closed {
             color: var(--on-background-disabled-color);
           }
+        }
+
+        .meta-sep {
+          color: var(--on-background-disabled-color);
+        }
+
+        .frozen-hint {
+          color: var(--status-freeze);
+          font-weight: 500;
         }
       }
     }
@@ -285,58 +258,139 @@
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
+      flex-wrap: wrap;
 
-      .action-pill-btn {
+      .utility-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        flex-wrap: wrap;
+      }
+
+      .utility-btn {
+        appearance: none;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 12px;
-        border-radius: 6px;
-        border: 1px solid var(--outline-color);
-        background-color: var(--background-color);
-        color: var(--on-background-color);
+        justify-content: center;
+        gap: 5px;
+        height: 30px;
+        padding: 0 9px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--on-background-variant-color);
         cursor: pointer;
         font-size: 12px;
         font-weight: 500;
-        transition: all 0.12s ease;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast),
+          color var(--transition-fast);
 
         svg {
           font-size: 15px;
+          flex-shrink: 0;
         }
 
         &:hover {
-          background-color: var(--icon-button-hover);
+          background-color: var(--background-hover-color);
+          color: var(--on-surface-color);
         }
 
-        &.open-btn {
-          background-color: var(--primary-color);
-          color: var(--on-primary-color);
-          border-color: var(--primary-color);
+        &.pinned,
+        &.active {
+          background-color: var(--primary-soft);
+          color: var(--on-surface-color);
           font-weight: 600;
-
-          &:hover {
-            opacity: 0.9;
-          }
-        }
-
-        &.pinned {
-          border-color: #ff9800;
-          color: #ff9800;
         }
 
         &.frozen {
-          border-color: #42a5f5;
-          color: #42a5f5;
+          background-color: color-mix(in oklab, var(--status-freeze) 14%, transparent);
+          color: var(--status-freeze);
+          font-weight: 600;
         }
 
-        &.delete-btn {
-          padding: 6px 8px;
+        &.icon-only {
+          width: 30px;
+          padding: 0;
+        }
 
-          &:hover {
-            background-color: var(--alert-error);
-            color: var(--on-background-warning-color);
-            border-color: var(--on-background-warning-color);
+        &.delete-btn:hover {
+          background-color: var(--danger-soft);
+          color: var(--danger-color);
+        }
+      }
+
+      .toolbar-divider {
+        width: 1px;
+        height: 20px;
+        background-color: var(--outline-color);
+        flex-shrink: 0;
+      }
+
+      .view-segmented-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        height: 32px;
+        border-radius: var(--radius-sm);
+        background-color: var(--surface-subtle);
+        border: 1px solid var(--outline-color);
+
+        .segment-btn {
+          appearance: none;
+          width: 28px;
+          height: 26px;
+          border: none;
+          border-radius: var(--radius-xs);
+          background: transparent;
+          color: var(--on-background-variant-color);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          font-size: 16px;
+          transition: background-color var(--transition-fast),
+            color var(--transition-fast), box-shadow var(--transition-fast);
+
+          &:hover:not(.active) {
+            color: var(--on-surface-color);
           }
+
+          &.active {
+            background-color: var(--surface-color);
+            color: var(--on-surface-color);
+            box-shadow: var(--shadow-xs);
+          }
+        }
+      }
+
+      .primary-cta-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: var(--radius-sm);
+        border: none;
+        background-color: var(--primary-color);
+        color: var(--on-primary-color);
+        cursor: pointer;
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: var(--shadow-xs);
+        transition: background-color var(--transition-fast);
+
+        svg {
+          font-size: 16px;
+          flex-shrink: 0;
+        }
+
+        &:hover {
+          background-color: var(--primary-hover);
         }
       }
     }

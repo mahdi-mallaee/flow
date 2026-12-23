@@ -38,6 +38,9 @@ const Sidebar = ({
   const [isCreating, setIsCreating] = useState(false)
   const [newTitle, setNewTitle] = useState("")
   const [currentWindowId, setCurrentWindowId] = useState<number>(-1)
+  const [windowPreviews, setWindowPreviews] = useState<
+    Record<number, { activeTitle: string; tabCount: number }>
+  >({})
 
   const [unsavedWindows = []] = useStorage<UnsavedWindow[]>(
     {
@@ -46,6 +49,55 @@ const Sidebar = ({
     },
     []
   )
+
+  useEffect(() => {
+    let cancelled = false
+    const loadPreviews = async () => {
+      const next: Record<number, { activeTitle: string; tabCount: number }> = {}
+      await Promise.all(
+        unsavedWindows.map(async (win) => {
+          try {
+            const tabs = await chrome.tabs.query({ windowId: win.id })
+            const contentTabs = tabs.filter((t) => {
+              const url = t.pendingUrl || t.url || ""
+              return (
+                url !== "" &&
+                !url.startsWith("about:blank") &&
+                !url.startsWith("chrome-extension://") &&
+                !url.startsWith("moz-extension://") &&
+                !url.startsWith("chrome://newtab") &&
+                !url.startsWith("about:newtab")
+              )
+            })
+            const activeTab =
+              contentTabs.find((t) => t.active) ||
+              contentTabs[0] ||
+              tabs.find((t) => t.active) ||
+              tabs[0]
+            next[win.id] = {
+              activeTitle: activeTab?.title || activeTab?.url || "",
+              tabCount: tabs.length || win.tabsCount
+            }
+          } catch {
+            next[win.id] = { activeTitle: "", tabCount: win.tabsCount }
+          }
+        })
+      )
+      if (!cancelled) {
+        setWindowPreviews(next)
+      }
+    }
+
+    if (unsavedWindows.length > 0) {
+      loadPreviews()
+    } else {
+      setWindowPreviews({})
+    }
+
+    return () => {
+      cancelled = true
+    }
+  }, [unsavedWindows])
 
   useEffect(() => {
     chrome.windows.getCurrent().then((win) => {
@@ -96,6 +148,7 @@ const Sidebar = ({
           <span className="session-count-badge">{sessions.length}</span>
         </div>
         <button
+          type="button"
           className="new-session-btn"
           title="Create New Session"
           onClick={() => setIsCreating(true)}
@@ -123,6 +176,7 @@ const Sidebar = ({
           />
           <div className="input-actions">
             <button
+              type="button"
               className="confirm-btn"
               onClick={handleCreateSubmit}
               title="Save"
@@ -130,6 +184,7 @@ const Sidebar = ({
               <MdDone />
             </button>
             <button
+              type="button"
               className="cancel-btn"
               onClick={() => {
                 setIsCreating(false)
@@ -145,18 +200,29 @@ const Sidebar = ({
 
       {sessions.length > 4 && (
         <div className="sidebar-search">
-          <MdSearch />
+          <MdSearch aria-hidden="true" />
           <input
             type="text"
             placeholder="Filter sessions..."
+            aria-label="Filter sessions"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && filterText) {
+                setFilterText("")
+              }
+            }}
           />
           {filterText && (
-            <MdClose
-              className="clear-icon"
+            <button
+              type="button"
+              className="clear-search-btn"
+              title="Clear filter"
+              aria-label="Clear filter"
               onClick={() => setFilterText("")}
-            />
+            >
+              <MdClose />
+            </button>
           )}
         </div>
       )}
@@ -175,34 +241,35 @@ const Sidebar = ({
               </div>
 
               <div className="session-info">
-                {(session.isOpen || session.freeze || session.main) && (
+                <div className="session-name" title={session.title}>
+                  {session.title}
+                </div>
+                {(session.main || session.freeze || session.isOpen) && (
                   <div className="session-badges">
-                    {session.isOpen && (
-                      <span
-                        className="status-dot open"
-                        title={`Open in window #${session.windowId}`}
-                      />
+                    {session.main && (
+                      <span className="badge-icon main" title="Main Session">
+                        <MdPushPin />
+                      </span>
                     )}
                     {session.freeze && (
                       <span className="badge-icon freeze" title="Session Frozen">
                         <FaSnowflake />
                       </span>
                     )}
-                    {session.main && (
-                      <span className="badge-icon main" title="Main Session">
-                        <MdPushPin />
-                      </span>
+                    {session.isOpen && (
+                      <span
+                        className="status-dot open"
+                        title={`Open in window #${session.windowId}`}
+                      />
                     )}
                   </div>
                 )}
-                <div className="session-name" title={session.title}>
-                  {session.title}
-                </div>
               </div>
 
               <div className="session-hover-actions">
                 {openSessionHandler && (
                   <button
+                    type="button"
                     className="action-icon-btn"
                     title={session.isOpen ? "Focus Window" : "Open Session"}
                     onClick={(e) => {
@@ -215,6 +282,7 @@ const Sidebar = ({
                 )}
                 {deleteSessionHandler && (
                   <button
+                    type="button"
                     className="action-icon-btn delete"
                     title="Delete Session"
                     onClick={(e) => {
@@ -249,6 +317,10 @@ const Sidebar = ({
           <div className="unsaved-container">
             {unsavedWindows.map((win) => {
               const isCurrent = win.id === currentWindowId
+              const preview = windowPreviews[win.id]
+              const count = preview?.tabCount ?? win.tabsCount
+              const subtitle =
+                preview?.activeTitle || "Click + to save as a session"
               return (
                 <div
                   key={win.id}
@@ -256,23 +328,29 @@ const Sidebar = ({
                   onClick={() => handleFocusWindow(win.id)}
                   title={
                     isCurrent
-                      ? `Window #${win.id} (Current - click to focus)`
-                      : `Window #${win.id} (Click to focus)`
+                      ? "Current window (click to focus)"
+                      : "Unsaved window (click to focus)"
                   }
                 >
                   <div className="tabs-count">
-                    {win.tabsCount <= 99 ? win.tabsCount : "99+"}
+                    {count <= 99 ? count : "99+"}
                   </div>
 
                   <div className="window-info">
-                    <span className="window-name">
-                      Unsaved Window ({win.id})
+                    <div className="window-name-row">
+                      <span className="window-name">
+                        {isCurrent ? "Current Window" : "Open Window"}
+                      </span>
+                      {isCurrent && <span className="current-badge">Current</span>}
+                    </div>
+                    <span className="window-subtitle" title={subtitle}>
+                      {subtitle}
                     </span>
-                    {isCurrent && <span className="current-badge">Current</span>}
                   </div>
 
                   <div className="window-actions">
                     <button
+                      type="button"
                       className="action-icon-btn add"
                       title="Save as Session"
                       onClick={(e) => {

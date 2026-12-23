@@ -1,20 +1,25 @@
 .batch-action-bar {
   position: sticky;
   bottom: 16px;
-  margin: 0 20px;
+  max-width: 780px;
+  width: calc(100% - 40px);
+  margin: 0 auto;
   background-color: var(--surface-color);
   color: var(--on-surface-color);
-  border: 1px solid var(--outline-color);
-  border-radius: 12px;
-  padding: 10px 18px;
+  border: 1px solid var(--outline-strong);
+  border-radius: var(--radius-lg);
+  padding: 9px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  gap: 14px;
+  box-shadow: var(--shadow-popover);
   z-index: 50;
   backdrop-filter: blur(8px);
-  animation: slideUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: slideUp 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
 
   @keyframes slideUp {
     from {
@@ -30,28 +35,31 @@
   .selection-stats {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 
     .count-label {
-      font-size: 13px;
+      font-size: 12.5px;
+      color: var(--on-surface-color);
 
       strong {
-        color: var(--primary-color);
+        color: var(--on-surface-color);
+        font-weight: 700;
       }
     }
 
     .text-btn {
+      appearance: none;
       background: none;
       border: none;
-      color: var(--on-surface-color);
+      color: var(--on-background-variant-color);
       text-decoration: underline;
       cursor: pointer;
       font-size: 12px;
       padding: 0;
-      opacity: 0.8;
+      transition: color var(--transition-fast);
 
       &:hover {
-        opacity: 1;
+        color: var(--on-surface-color);
       }
     }
   }
@@ -59,28 +67,39 @@
   .actions-cluster {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
 
     .batch-btn {
+      appearance: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 6px;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--outline-color);
       background-color: var(--background-color);
       color: var(--on-background-color);
       cursor: pointer;
       font-size: 12px;
       font-weight: 500;
-      transition: all 0.12s ease;
+      transition: background-color var(--transition-fast),
+        border-color var(--transition-fast), color var(--transition-fast);
 
       svg {
         font-size: 15px;
       }
 
       &:hover:not(:disabled) {
-        background-color: var(--icon-button-hover);
+        background-color: var(--background-hover-color);
+        border-color: var(--outline-strong);
+      }
+
+      &.active {
+        background-color: var(--primary-soft);
+        border-color: color-mix(in oklab, var(--primary-color) 65%, transparent);
+        color: var(--on-surface-color);
       }
 
       &:disabled {
@@ -91,14 +110,13 @@
       &.copied {
         background-color: var(--primary-color);
         color: var(--on-primary-color);
+        border-color: transparent;
       }
 
-      &.danger {
-        &:hover {
-          background-color: var(--alert-error);
-          color: var(--on-background-warning-color);
-          border-color: var(--on-background-warning-color);
-        }
+      &.danger:hover:not(:disabled) {
+        background-color: var(--danger-soft);
+        color: var(--danger-color);
+        border-color: var(--danger-color);
       }
     }
 
@@ -108,22 +126,23 @@
       .move-dropdown-menu {
         position: absolute;
         bottom: calc(100% + 8px);
-        left: 0;
+        inset-inline-start: 0;
         min-width: 220px;
         background-color: var(--surface-color);
         border: 1px solid var(--outline-color);
-        border-radius: 8px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-        padding: 6px;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-popover);
+        padding: 5px;
         z-index: 60;
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 3px;
 
         .menu-header {
-          font-size: 11px;
+          font-size: 10.5px;
           font-weight: 600;
-          padding: 6px 8px;
+          letter-spacing: 0.04em;
+          padding: 5px 8px;
           color: var(--on-background-variant-color);
           border-bottom: 1px solid var(--outline-color);
           text-transform: uppercase;
@@ -134,17 +153,17 @@
           overflow-y: auto;
           display: flex;
           flex-direction: column;
-          gap: 2px;
+          gap: 1px;
 
           .session-option {
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 8px;
-            border-radius: 6px;
+            padding: 7px 8px;
+            border-radius: var(--radius-sm);
             cursor: pointer;
             font-size: 12px;
-            transition: background-color 0.12s ease;
+            transition: background-color var(--transition-fast);
 
             &:hover {
               background-color: var(--background-hover-color);
@@ -174,20 +193,24 @@
     }
 
     .close-bar-btn {
+      appearance: none;
       width: 28px;
       height: 28px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       border: none;
       background: transparent;
-      color: var(--on-surface-color);
+      color: var(--on-background-variant-color);
       cursor: pointer;
       font-size: 16px;
+      transition: background-color var(--transition-fast),
+        color var(--transition-fast);
 
       &:hover {
-        background-color: var(--icon-button-hover);
+        background-color: var(--background-hover-color);
+        color: var(--on-surface-color);
       }
     }
   }

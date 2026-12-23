@@ -1,71 +1,98 @@
-
 .backup-card {
-  padding: 8px;
+  padding: 10px;
   display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-color);
+  border: 1px solid var(--outline-color);
+  box-shadow: var(--shadow-xs);
 
   .details {
-    flex-grow: 1;
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
+    gap: 3px;
 
     .title {
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--on-surface-color);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .date,
-    .status,
+    .meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+
+      .status-pill {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: capitalize;
+        padding: 1px 6px;
+        border-radius: var(--radius-pill);
+        background-color: var(--surface-subtle);
+        color: var(--on-background-variant-color);
+      }
+
+      .date {
+        font-size: 10.5px;
+        color: var(--on-background-variant-color);
+      }
+    }
+
     .related-item {
-      font-size: 10px;
+      font-size: 10.5px;
       color: var(--on-background-variant-color);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 
   .buttons {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
+    flex-shrink: 0;
 
     .load-backup {
-      background-color: var(--surface-color);
+      appearance: none;
+      background-color: var(--surface-subtle);
+      color: var(--on-surface-color);
       border: 1px solid var(--outline-color);
-      padding: 4px 8px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
+      transition: background-color var(--transition-fast),
+        border-color var(--transition-fast);
 
       &:hover {
-        background-color: var(--surface-hover-color);
+        background-color: var(--primary-soft);
+        border-color: var(--primary-color);
       }
 
       &.loaded {
-        cursor: default;
-
-        &:hover {
-          background-color: var(--surface-color);
-        }
+        background-color: color-mix(in oklab, var(--status-open) 16%, transparent);
+        border-color: color-mix(in oklab, var(--status-open) 40%, transparent);
+        color: var(--status-open);
       }
     }
 
-    .remove-backup,
-    .download-backup {
-      flex-shrink: 0;
-      padding: 6px 4px;
-      border-radius: 8px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-
-      svg {
-        width: 14px;
-        height: 14px;
-      }
+    .icon-button.danger {
+      color: var(--danger-color);
 
       &:hover {
-        background-color: var(--icon-button-hover);
+        background-color: var(--danger-soft);
       }
     }
   }

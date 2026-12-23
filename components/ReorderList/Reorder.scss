@@ -1,15 +1,33 @@
-.reorder-list{
-  height: 100%;
+.reorder-list-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   position: relative;
 }
 
-.reorder-item{
+.reorder-item {
+  list-style: none;
   width: 100%;
-  height: 40px;
-  &.drag{
-    .reorder-item-draggable{
-      width: 100%;
-      position: absolute;
+  position: relative;
+  z-index: 1;
+
+  &.drag {
+    z-index: 30;
+
+    .session {
+      background-color: var(--surface-color);
+      box-shadow: var(--shadow-md);
+      border-top: 1px solid var(--primary-color);
+      border-bottom: 1px solid var(--primary-color);
     }
   }
+}
+
+.drag-controller {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }

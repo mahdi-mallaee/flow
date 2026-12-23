@@ -13,14 +13,25 @@ import { StoreKeys, type Session } from "~utils/types"
 const useSessions = () => {
   const [sessions, setSessions] = useState<Session[]>([])
 
-  const [statusId] = useStorage({ instance: localStore, key: StoreKeys.sessionsStatusId }, '')
+  const [statusId, , { isLoading }] = useStorage<string>(
+    { instance: localStore, key: StoreKeys.sessionsStatusId },
+    ""
+  )
 
   useEffect(() => {
-    store.sessions.getAll()
-      .then(response => {
+    if (isLoading) return
+    let cancelled = false
+
+    store.sessions.getAll().then((response) => {
+      if (!cancelled) {
         setSessions(response)
-      })
-  }, [statusId])
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [statusId, isLoading])
 
   return sessions
 }

@@ -22,7 +22,7 @@ test.describe("Smoke tests", () => {
     page.on("pageerror", (err) => pageErrors.push(err))
 
     await expect(
-      page.locator(".new-session-button", { hasText: "Add new session" })
+      page.locator(".new-session-button", { hasText: "New" })
     ).toBeVisible()
     expect(pageErrors).toEqual([])
   })

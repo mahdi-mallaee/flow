@@ -1,73 +1,131 @@
 .settings-view {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
-
-  .toggle-switch-container {
-    flex-shrink: 0;
-  }
 
   .items-container {
     display: flex;
     flex-direction: column;
     overflow-y: auto;
-    gap: 4px;
+    gap: 10px;
+    padding: 10px 10px 14px;
+  }
 
-    .item {
-      flex-shrink: 0;
-      padding: 6px 12px;
+  .settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .group-label {
       font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-background-variant-color);
+      padding: 0 4px;
+    }
+
+    .group-card {
       display: flex;
-      gap: 8px;
-      align-items: center;
+      flex-direction: column;
+      background-color: var(--surface-color);
+      border: 1px solid var(--outline-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+    }
+  }
 
-      .heart-icon {
-        font-size: 20px;
-      }
+  .item {
+    flex-shrink: 0;
+    padding: 8px 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    text-align: start;
 
-      .title {
-        flex-grow: 1;
-        font-size: 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
+    &:not(:last-child) {
+      border-bottom: 1px solid var(--outline-color);
+    }
 
-        .desc {
-          font-size: 10px;
+    .heart-icon {
+      width: 18px;
+      height: 18px;
+      color: #f43f5e;
+      flex-shrink: 0;
+    }
+
+    .chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--on-background-variant-color);
+      flex-shrink: 0;
+    }
+
+    .title {
+      flex: 1;
+      min-width: 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--on-surface-color);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      .desc {
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--on-background-variant-color);
+        line-height: 1.35;
+
+        &.action-hint {
           color: var(--on-background-variant-color);
-
-          &.warning {
-            color: var(--on-background-warning-color);
-          }
-        }
-      }
-
-      .selector {
-        flex-shrink: 0;
-      }
-
-      .reset-button {
-        background-color: var(--surface-color);
-        border: 1px solid var(--outline-color);
-        width: 64px;
-        height: 28px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-
-        &:hover {
-          background-color: var(--surface-hover-color);
+          font-style: italic;
         }
       }
     }
 
-    .nav {
+    .reset-button {
+      appearance: none;
+      background-color: var(--surface-subtle);
+      color: var(--on-surface-color);
+      border: 1px solid var(--outline-color);
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--transition-fast),
+        border-color var(--transition-fast), color var(--transition-fast);
 
-      svg {
-        font-size: 24px;
+      &:hover {
+        background-color: var(--danger-soft);
+        border-color: var(--danger-color);
+        color: var(--danger-color);
+      }
+    }
+
+    &.nav {
+      appearance: none;
+      border-top: none;
+      border-inline: none;
+      background: transparent;
+      cursor: pointer;
+      transition: background-color var(--transition-fast);
+
+      &:first-child {
+        border-top-left-radius: calc(var(--radius-md) - 1px);
+        border-top-right-radius: calc(var(--radius-md) - 1px);
+      }
+
+      &:last-child {
+        border-bottom: none;
+        border-bottom-left-radius: calc(var(--radius-md) - 1px);
+        border-bottom-right-radius: calc(var(--radius-md) - 1px);
       }
 
       &:hover {

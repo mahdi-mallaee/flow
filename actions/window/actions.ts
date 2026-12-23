@@ -12,3 +12,4 @@ export { default as setOpenTabs } from "./setOpenTabs";
 export { default as groupTabs } from "./groupTabs";
 export { default as getWindowPosBound } from "./getWindowPosBound";
 export { default as setBadgeColors } from "./setBadgeColor";
+export { default as close } from "./close";

@@ -1,18 +1,35 @@
-import { useState } from "react"
-import './CopyButton.scss'
+import { useEffect, useRef, useState } from "react"
+import { MdCheck, MdContentCopy } from "react-icons/md"
+import "./CopyButton.scss"
 
 const CopyButton = ({ text }: { text: string }) => {
-  const [buttonText, setButtonText] = useState('copy')
+  const [copied, setCopied] = useState(false)
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    }
+  }, [])
 
   const clickHandler = () => {
     navigator.clipboard.writeText(text)
-    setButtonText('copied!')
+    setCopied(true)
+    if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    timeoutRef.current = setTimeout(() => {
+      setCopied(false)
+    }, 1600)
   }
 
   return (
-    <div className="copy-button" onClick={clickHandler}>
-      {buttonText}
-    </div>
+    <button
+      type="button"
+      className={`copy-button ${copied ? "copied" : ""}`}
+      onClick={clickHandler}
+    >
+      {copied ? <MdCheck aria-hidden="true" /> : <MdContentCopy aria-hidden="true" />}
+      <span>{copied ? "Copied" : "Copy"}</span>
+    </button>
   )
 }
 

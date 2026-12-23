@@ -1,31 +1,45 @@
-import './ToggleSwitch.scss'
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from "react"
+import "./ToggleSwitch.scss"
 
 interface ToggleSwitchProps {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  disabled?: boolean;
+  checked: boolean
+  onChange: (checked: boolean) => void
+  disabled?: boolean
+  ariaLabel?: string
 }
 
-const ToggleSwitch = ({ checked, onChange, disabled }: ToggleSwitchProps) => {
+const ToggleSwitch = ({
+  checked,
+  onChange,
+  disabled = false,
+  ariaLabel
+}: ToggleSwitchProps) => {
   const [transition, setTransition] = useState(false)
 
   useEffect(() => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       setTransition(true)
-    }, 200)
+    }, 100)
+    return () => clearTimeout(timer)
   }, [])
 
   return (
-    <div className="toggle-switch-container"
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={ariaLabel}
+      disabled={disabled}
+      className="toggle-switch-container"
       data-transition={transition}
       data-disabled={disabled}
       data-checked={checked}
       onClick={() => {
-        onChange(!checked)
-      }}>
-      <div className="switch"></div>
-    </div>
+        if (!disabled) onChange(!checked)
+      }}
+    >
+      <span className="switch" />
+    </button>
   )
 }
 
