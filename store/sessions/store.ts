@@ -8,6 +8,7 @@ export { default as getTabs } from "./getTabs";
 export { default as getWindowPos } from "./getWindowPos";
 export { default as refreshSessionStatus } from "./refreshSessionStatus";
 export { default as remove } from "./remove";
+export { default as reorder } from "./reorder";
 export { default as setAll } from "./setAll";
 export { default as setOpenStatus } from "./setOpenStatus";
 export { default as setTabs } from "./setTabs";

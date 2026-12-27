@@ -53,7 +53,7 @@ const SessionsContainer = ({
     isDraggingRef.current = false
     if (hasReorderedRef.current) {
       hasReorderedRef.current = false
-      await store.sessions.setAll(latestOrderRef.current)
+      await store.sessions.reorder(latestOrderRef.current.map((s) => s.id))
     }
   }
 

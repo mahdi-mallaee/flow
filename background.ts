@@ -51,12 +51,12 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 chrome.runtime.onInstalled.addListener((details) => {
-  if (details.reason === chrome.runtime.OnInstalledReason.INSTALL) {
+  if (details.reason === "install") {
     chrome.tabs.create({ url: LANDING_PAGE_URL });
     chrome.runtime.setUninstallURL(UNINSTALL_URL)
     actions.background.rebuildContextMenus()
     actions.backup.runInterval()
-  } else if (details.reason === chrome.runtime.OnInstalledReason.UPDATE) {
+  } else if (details.reason === "update") {
     chrome.runtime.setUninstallURL(UNINSTALL_URL)
     actions.background.rebuildContextMenus()
     store.settings.update()

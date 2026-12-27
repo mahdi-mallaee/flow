@@ -3,23 +3,23 @@ import "./DonationView.scss"
 
 const WALLETS = [
   {
-    name: "TON (TON)",
-    address: "UQCCZ6f08W50b34T9HeKWEj04IRmKsOgOs29jPfpWGThM48d",
-    preferred: true
+    name: "BNB (BSC)",
+    address: "0x7b73eB5BfC2716D3551e3d5521a92Eb82F7DaC71",
+    preferred: false
   },
   {
-    name: "Bitcoin (BTC)",
-    address: "bc1qs57qa2urys0d8wxgjsprwa5xjqqscs8q9ek98n",
+    name: "USDT (BSC)",
+    address: "0x7b73eB5BfC2716D3551e3d5521a92Eb82F7DaC71",
     preferred: false
   },
   {
     name: "Ethereum (ETH)",
-    address: "0x1EFC03903C4ccf9E1b37622654BEFFb03299ab47",
+    address: "0x7b73eB5BfC2716D3551e3d5521a92Eb82F7DaC71",
     preferred: false
   },
   {
-    name: "Litecoin (LTC)",
-    address: "ltc1qskd2deamjaqv3fupap4ckv5n5zpg5j4y8q6z66",
+    name: "XRP",
+    address: "rPiSeByB5DyFrQio8QMvafvV1JQ1fGGkAp",
     preferred: false
   }
 ]
