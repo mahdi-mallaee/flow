@@ -164,5 +164,35 @@
       line-height: 1.45;
       max-width: 240px;
     }
+
+    .onboarding-tour-btn {
+      appearance: none;
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid color-mix(in oklab, var(--primary-color) 45%, transparent);
+      background-color: var(--primary-soft);
+      color: var(--on-surface-color);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition-fast),
+        border-color var(--transition-fast);
+
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      &:hover {
+        border-color: var(--primary-color);
+        background-color: color-mix(in oklab, var(--primary-color) 24%, transparent);
+      }
+    }
   }
 }

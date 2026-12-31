@@ -198,6 +198,20 @@ const SettingsView = () => {
             <button
               type="button"
               className="item nav"
+              onClick={() => actions.session.openOnboardingPage()}
+            >
+              <div className="title">
+                <span>Getting Started Guide</span>
+                <div className="desc">
+                  Replay the onboarding wizard &amp; quick tour
+                </div>
+              </div>
+              <MdChevronRight className="chevron" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              className="item nav"
               onClick={() => nav("/about-us")}
             >
               <div className="title">

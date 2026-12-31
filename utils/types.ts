@@ -121,7 +121,8 @@ export enum StoreKeys {
   backups = 'backups',
   openedTabs = 'openedTabs',
   autoBackupIntervalId = 'autoBackupIntervalId',
-  mainHeight = 'mainheight'
+  mainHeight = 'mainheight',
+  onboardingCompleted = 'onboardingCompleted'
 }
 
 export type UnsavedWindow = {

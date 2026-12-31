@@ -1,6 +1,6 @@
 import actions from "~actions"
 import store from "~store"
-import { LANDING_PAGE_URL, UNINSTALL_URL } from "~utils/constants"
+import { UNINSTALL_URL } from "~utils/constants"
 import type { BgGlobalVar, Tab } from "~utils/types"
 import { DefaultAction, Message } from "~utils/types"
 import browser from "webextension-polyfill"
@@ -52,7 +52,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === "install") {
-    chrome.tabs.create({ url: LANDING_PAGE_URL });
+    store.onboarding.setCompleted(false)
+    actions.session.openOnboardingPage()
     chrome.runtime.setUninstallURL(UNINSTALL_URL)
     actions.background.rebuildContextMenus()
     actions.backup.runInterval()
@@ -60,6 +61,7 @@ chrome.runtime.onInstalled.addListener((details) => {
     chrome.runtime.setUninstallURL(UNINSTALL_URL)
     actions.background.rebuildContextMenus()
     store.settings.update()
+    store.onboarding.initOnUpdate()
     actions.backup.runInterval()
   }
 })

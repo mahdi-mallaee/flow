@@ -4,6 +4,7 @@ export { default as open } from "./open";
 export { default as refreshOpenSessions } from "./refreshOpenSessions";
 export { default as refreshTabs } from "./refreshTabs";
 export { default as checkNumberLimit } from "./checkNumberLimit";
-export { default as openSessionsPage } from "./openSessionsPage";
-export { default as refreshGroups } from "./refreshGroups";
+export { default as openSessionsPage } from "./openSessionsPage"
+export { default as openOnboardingPage } from "./openOnboardingPage"
+export { default as refreshGroups } from "./refreshGroups"
 export { default as moveTabs } from "./moveTabs";

@@ -17,6 +17,7 @@ Internal browser URLs and tabs showing local PDF files cannot be saved by extens
 • **100% Local & Open Source**: Your tabs stay on your device—no accounts, no cloud sync required, no tracking.
 
 **What's new in 1.3.0**
+• Added an interactive 5-step Onboarding Wizard for new installs (live-window demo, theme & mode setup, power controls walkthrough, and first-session creation), replayable anytime via Settings → Getting Started Guide
 • Redesigned full-screen Workspace with drag-and-drop organization, Grid/List views, batch actions, and cross-session search
 • Refreshed compact popup UI with always-visible quick search and highlights, one-click unsaved window saving, labeled session action menu (including Close Window and helpful hints), and drag-to-reorder
 • Modernized 4-theme design system (Light, Dark, Deep Blue, Purple + System) with crisp contrast across popup, Workspace, Settings, and Backups

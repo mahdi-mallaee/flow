@@ -39,6 +39,7 @@
   - **Freeze Auto-Save**: Lock a session's saved tabs while you browse freely in its window.
   - **Zen Mode**: Optionally open sessions inside the current window instead of spawning a new one.
   - **Window Position Restore & Session Badge**: Optional display-position saving and toolbar badge indicator.
+- **Interactive Onboarding Wizard**: Guides new users through Flow's live-window model, theme and toolbar setup, switching modes, power controls, and saving their first session — replayable anytime via **Settings → Getting Started Guide**.
 - **Local Backups & Portability**: Scheduled auto-backups via MV3 alarms, automatic backup snapshots before deleting a session, manual snapshots, and JSON export/import.
 - **4 Handcrafted Themes**: Light, Dark, Deep Blue, and Purple — or follow your system preference automatically.
 - **Privacy-First & Open Source**: All data stays in local browser storage with zero tracking or telemetry. Licensed under GPL-3.0.
@@ -104,11 +105,13 @@ Flow is a fast, clean, open-source tab and window manager built to keep your bro
 • **Unsaved Windows**: Spot open windows that aren't saved yet and turn them into sessions with a single click.
 • **Main Session & Freeze Mode**: Pin a Main Session to launch on browser startup, or freeze a session to lock its saved tabs while you explore freely.
 • **Zen Mode & Flexible Toolbar Actions**: Open Flow as a popup, side panel, or full-screen Workspace, and optionally open sessions inside your current window.
+• **Interactive Onboarding Wizard**: A 5-step setup with a live-window demo, theme and toolbar mode picker, power-control walkthrough, and one-click first session creation—replayable anytime from Settings → Getting Started Guide.
 • **Local Backups & JSON Export**: Protect your work with scheduled automatic snapshots, automatic backups before deleting sessions, and easy JSON import/export.
 • **Four Handcrafted Themes**: Choose from Light, Dark, Deep Blue, Purple, or match your system theme automatically.
 • **100% Local & Open Source**: Your tabs stay on your device—no accounts, no cloud sync required, no tracking.
 
 **What's new in 1.3.0**
+• Added an interactive 5-step Onboarding Wizard for new installs (live-window demo, theme & mode setup, power controls walkthrough, and first-session creation), replayable anytime via Settings → Getting Started Guide
 • Redesigned full-screen Workspace with color-coded Tab Groups, drag-and-drop organization, Grid/List views, batch actions, and cross-session search
 • Refreshed compact popup UI with always-visible quick search and highlights, one-click unsaved window saving, labeled session action menu (including Close Window and helpful hints), and drag-to-reorder
 • Modernized 4-theme design system (Light, Dark, Deep Blue, Purple + System) with crisp contrast across popup, Workspace, Settings, and Backups
