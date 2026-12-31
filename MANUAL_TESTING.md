@@ -11,7 +11,7 @@ This checklist guides manual quality assurance across Chrome MV3 and Firefox MV3
   - Navigate to `chrome://extensions`, enable *Developer mode*, and click *Load unpacked*.
   - Select `build/chrome-mv3-dev` (or `build/chrome-mv3-prod`).
   - Verify extension loads with zero background console errors.
-  - Verify the welcome/landing page opens on initial install.
+  - Verify the in-extension Onboarding Wizard (`tabs/onboarding.html`) opens automatically on initial install, does **not** auto-open on extension update, and is replayable anytime from *Settings → Getting Started Guide*.
 - [ ] **Load Temporary Add-on (Firefox)**:
   - Navigate to `about:debugging#/runtime/this-firefox` and click *Load Temporary Add-on...*.
   - Select `build/firefox-mv3-prod/manifest.json`.

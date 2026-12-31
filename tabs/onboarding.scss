@@ -1,0 +1,58 @@
+@font-face {
+  font-family: "Lexend";
+  src: url("../assets/fonts/Lexend-Regular.ttf"),
+    url("../assets/fonts/Lexend-Bold.ttf");
+  font-weight: 400 700;
+}
+
+body:has(.onboarding-page),
+html:has(.onboarding-page),
+#__plasmo:has(.onboarding-page),
+#theme-provider:has(.onboarding-page) {
+  margin: 0;
+  min-height: 100%;
+  width: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.onboarding-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  font-family: "Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  background-color: var(--background-color);
+  color: var(--on-background-color);
+  background-image: radial-gradient(
+      circle at 12% 10%,
+      color-mix(in oklab, var(--primary-color) 11%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 88% 90%,
+      color-mix(in oklab, var(--status-freeze) 9%, transparent),
+      transparent 44%
+    );
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  :where(button, input, select, textarea, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

@@ -87,19 +87,19 @@ export const test = base.extend<ExtensionFixtures>({
       sw = await context.waitForEvent("serviceworker")
     }
 
-    // Close the auto-opened install landing tab if another tab exists so external
-    // network requests do not interfere with offline-safe tests.
+    // Close the auto-opened install tab (onboarding or legacy landing page) if
+    // another tab exists so it does not interfere with test setup.
     await sw.evaluate(async (prefix) => {
       const tabs = await chrome.tabs.query({})
       if (tabs.length <= 1) return
-      const landingTabs = tabs.filter((t) => {
+      const installTabs = tabs.filter((t) => {
         const url = t.pendingUrl || t.url || ""
-        return url.startsWith(prefix)
+        return url.startsWith(prefix) || url.includes("/tabs/onboarding.html")
       })
-      const remaining = tabs.length - landingTabs.length
-      if (landingTabs.length > 0 && remaining >= 1) {
+      const remaining = tabs.length - installTabs.length
+      if (installTabs.length > 0 && remaining >= 1) {
         await chrome.tabs.remove(
-          landingTabs.map((t) => t.id).filter((id): id is number => id != null)
+          installTabs.map((t) => t.id).filter((id): id is number => id != null)
         )
       }
     }, LANDING_PAGE_PREFIX)

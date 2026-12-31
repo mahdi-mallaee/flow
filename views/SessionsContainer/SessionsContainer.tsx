@@ -1,5 +1,6 @@
+import { useStorage } from "@plasmohq/storage/hook"
 import { useEffect, useRef, useState, type MouseEvent } from "react"
-import { MdAdd, MdClose, MdDone, MdLayers } from "react-icons/md"
+import { MdAdd, MdClose, MdDone, MdExplore, MdLayers } from "react-icons/md"
 import actions from "~actions"
 import { ReorderItem, ReorderList } from "~components/ReorderList/Reorder"
 import SessionCard from "~components/SessionCard"
@@ -8,7 +9,8 @@ import useSessions from "~hooks/useSessions"
 import useSettings from "~hooks/useSettings"
 import store from "~store"
 import { INPUT_MAX_LENGTH } from "~utils/constants"
-import { type Session } from "~utils/types"
+import { localStore } from "~utils/storageManager"
+import { StoreKeys, type Session } from "~utils/types"
 import "./SessionsContainer.scss"
 
 const SessionsContainer = ({
@@ -26,6 +28,13 @@ const SessionsContainer = ({
 
   const settings = useSettings()
   const sessions = useSessions()
+  const [onboardingCompleted] = useStorage<boolean>(
+    {
+      key: StoreKeys.onboardingCompleted,
+      instance: localStore
+    },
+    false
+  )
   const [orderedSessions, setOrderedSessions] = useState<Session[]>(sessions)
   const isDraggingRef = useRef(false)
   const hasReorderedRef = useRef(false)
@@ -256,6 +265,16 @@ const SessionsContainer = ({
               <div className="empty-desc">
                 Save your current window below or click New to start a session.
               </div>
+              {!onboardingCompleted && (
+                <button
+                  type="button"
+                  className="onboarding-tour-btn"
+                  onClick={() => actions.session.openOnboardingPage()}
+                >
+                  <MdExplore aria-hidden="true" />
+                  <span>Take the 1-min tour</span>
+                </button>
+              )}
             </div>
           ) : (
             <ReorderList
