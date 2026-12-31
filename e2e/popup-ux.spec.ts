@@ -70,6 +70,27 @@ test.describe("Popup UX and discoverability", () => {
       .toBe(1)
 
     await expect(popup.locator(".session .session-container")).toHaveCount(1)
+    await expect(popup.locator(".unsaved-window")).toHaveCount(0)
+    await expect(popup.locator(".unsaved-windows-container")).toHaveCount(0)
+
+    await expect
+      .poll(async () => {
+        const unsaved =
+          (await readStore<unknown[]>(serviceWorker, "unsavedWindows")) ?? []
+        return unsaved.length
+      })
+      .toBe(0)
+
+    await expect
+      .poll(async () => {
+        const opens =
+          (await readStore<OpenSessionRecord[]>(
+            serviceWorker,
+            "openSessions"
+          )) ?? []
+        return opens[0]?.isOpen
+      })
+      .toBe(true)
   })
 
   test("filters sessions and tabs via always-visible quick search", async ({
@@ -312,6 +333,21 @@ test.describe("Popup UX and discoverability", () => {
     const closeWindowBtn = popover.getByRole("button", { name: "Close Window" })
     await expect(closeWindowBtn).toBeVisible()
     await closeWindowBtn.click()
+
+    const confirmDialog = popup.locator("dialog.confirm-dialog[open]")
+    await expect(confirmDialog).toBeVisible()
+    await expect(confirmDialog).toContainText("Close Window")
+    await confirmDialog.getByRole("button", { name: "Cancel" }).click()
+    await expect(confirmDialog).toHaveCount(0)
+    await expect(sessionCard.locator(".status-chip.open")).toBeVisible()
+
+    // Re-open popover and confirm close
+    await sessionCard.locator('button[title="Session actions"]').click()
+    await expect(popover).toBeVisible()
+    await closeWindowBtn.click()
+    await expect(confirmDialog).toBeVisible()
+    await confirmDialog.getByRole("button", { name: "Close Window" }).click()
+    await expect(confirmDialog).toHaveCount(0)
 
     await expect
       .poll(async () => {

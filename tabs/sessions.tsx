@@ -29,6 +29,7 @@ import {
 import browser from "webextension-polyfill"
 import actions from "~actions"
 import BatchActionBar from "~components/BatchActionBar"
+import ConfirmDialog from "~components/ConfirmDialog"
 import GroupModal from "~components/GroupModal"
 import Logo from "~components/Logo"
 import Sidebar from "~components/Sidebar"
@@ -65,6 +66,7 @@ const SessionsTabPage = () => {
     null
   )
   const [sessionToDelete, setSessionToDelete] = useState<Session | null>(null)
+  const [sessionToClose, setSessionToClose] = useState<Session | null>(null)
   const [draggedTab, setDraggedTab] = useState<Tab | null>(null)
   const [dragOverTabId, setDragOverTabId] = useState<number | null>(null)
   const [dragOverGroupId, setDragOverGroupId] = useState<number | null>(null)
@@ -182,8 +184,8 @@ const SessionsTabPage = () => {
     const result = await actions.session.create({ windowId: window.id })
     if (result) {
       showAlert({ text: "Saved window as new session", type: "info" })
-      await actions.window.refreshUnsavedWindows()
       await actions.session.refreshOpenSessions()
+      await actions.window.refreshUnsavedWindows()
       const updated = await store.sessions.getAll()
       const created = updated.find((s) => s.windowId === window.id)
       if (created) setSelectedSessionId(created.id)
@@ -459,12 +461,20 @@ const SessionsTabPage = () => {
     }
   }
 
-  const handleCloseSessionWindow = async () => {
+  const handleCloseSessionWindow = () => {
     if (
       selectedSession?.isOpen &&
       actions.window.checkId(selectedSession.windowId)
     ) {
-      await actions.window.close(selectedSession.windowId)
+      setSessionToClose(selectedSession)
+    }
+  }
+
+  const handleCloseSessionWindowConfirm = async () => {
+    const target = sessionToClose
+    setSessionToClose(null)
+    if (target && actions.window.checkId(target.windowId)) {
+      await actions.window.close(target.windowId)
     }
   }
 
@@ -1192,6 +1202,36 @@ const SessionsTabPage = () => {
           onSave={handleSaveGroup}
           onUngroup={handleUngroupGroup}
           onDeleteGroupAndTabs={handleDeleteGroupAndTabs}
+        />
+
+        {/* Close Window Confirmation Dialog */}
+        <ConfirmDialog
+          open={Boolean(sessionToClose)}
+          title="Close Window"
+          message={
+            sessionToClose ? (
+              sessionToClose.freeze ? (
+                <>
+                  Close the open window for &quot;
+                  <strong>{sessionToClose.title}</strong>&quot;? This session is
+                  frozen, so any unsaved tab changes in that window won&apos;t
+                  be saved.
+                </>
+              ) : (
+                <>
+                  Close the open window for &quot;
+                  <strong>{sessionToClose.title}</strong>&quot;? Your{" "}
+                  <strong>{sessionToClose.tabs.length}</strong> tab
+                  {sessionToClose.tabs.length === 1 ? "" : "s"} are saved in
+                  Flow and can be reopened anytime.
+                </>
+              )
+            ) : null
+          }
+          confirmLabel="Close Window"
+          variant="danger"
+          onCancel={() => setSessionToClose(null)}
+          onConfirm={handleCloseSessionWindowConfirm}
         />
 
         {/* Delete Session Confirmation Modal */}

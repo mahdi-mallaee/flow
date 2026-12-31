@@ -179,7 +179,17 @@ test.describe("Session lifecycle and sync", () => {
       (await readStore<OpenSessionRecord[]>(serviceWorker, "openSessions")) ??
       []
     expect(opens.length).toBe(1)
+    expect(opens[0].isOpen).toBe(true)
     const { sessionId, windowId } = opens[0]
+
+    await expect(sessionsPage.locator(".unsaved-window")).toHaveCount(0)
+    await expect
+      .poll(async () => {
+        const unsaved =
+          (await readStore<unknown[]>(serviceWorker, "unsavedWindows")) ?? []
+        return unsaved.length
+      })
+      .toBe(0)
 
     await expect
       .poll(async () => {
@@ -376,6 +386,18 @@ test.describe("Session lifecycle and sync", () => {
     )
     await expect(closeWindowBtn).toBeVisible()
     await closeWindowBtn.click()
+
+    const confirmDialog = sessionsPage.locator("dialog.confirm-dialog[open]")
+    await expect(confirmDialog).toBeVisible()
+    await expect(confirmDialog).toContainText("Close Window")
+    await confirmDialog.getByRole("button", { name: "Cancel" }).click()
+    await expect(confirmDialog).toHaveCount(0)
+    await expect(closeWindowBtn).toBeVisible()
+
+    await closeWindowBtn.click()
+    await expect(confirmDialog).toBeVisible()
+    await confirmDialog.getByRole("button", { name: "Close Window" }).click()
+    await expect(confirmDialog).toHaveCount(0)
 
     const basics =
       (await readStore<BasicSessionRecord[]>(serviceWorker, "basicSessions")) ??

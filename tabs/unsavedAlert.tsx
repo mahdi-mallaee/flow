@@ -41,8 +41,8 @@ const UnsavedAlert = () => {
       window.close()
     }, 3000)
 
-    actions.window.refreshUnsavedWindows()
-    actions.session.refreshOpenSessions()
+    await actions.session.refreshOpenSessions()
+    await actions.window.refreshUnsavedWindows()
   }
 
   const dismissHandler = async () => {

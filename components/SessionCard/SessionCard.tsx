@@ -16,6 +16,7 @@ import {
 } from "react-icons/md"
 import { useNavigate } from "react-router-dom"
 import actions from "~actions"
+import ConfirmDialog from "~components/ConfirmDialog"
 import { ItemDragController } from "~components/ReorderList/Reorder"
 import store from "~store"
 import { INPUT_MAX_LENGTH, NUMBER_OF_COLOR_CODES } from "~utils/constants"
@@ -55,7 +56,14 @@ const SessionCard = ({
 }: SessionCardArgs) => {
   const [sessionTitleInput, setSessionTitleInput] = useState("")
   const [sessionCardState, setSessionCardState] = useState<State>("default")
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const nav = useNavigate()
+
+  useEffect(() => {
+    if (!session.isOpen) {
+      setShowCloseConfirm(false)
+    }
+  }, [session.isOpen])
 
   useEffect(() => {
     if (autoRename) {
@@ -344,9 +352,9 @@ const SessionCard = ({
           <button
             type="button"
             className="popover-item"
-            onClick={async () => {
+            onClick={() => {
               closePopover()
-              await actions.window.close(session.windowId)
+              setShowCloseConfirm(true)
             }}
           >
             <MdClose />
@@ -454,6 +462,36 @@ const SessionCard = ({
           <span>Delete Session</span>
         </button>
       </div>
+
+      <ConfirmDialog
+        open={showCloseConfirm}
+        title="Close Window"
+        message={
+          session.freeze ? (
+            <>
+              Close the open window for &quot;<strong>{session.title}</strong>
+              &quot;? This session is frozen, so any unsaved tab changes in that
+              window won&apos;t be saved.
+            </>
+          ) : (
+            <>
+              Close the open window for &quot;<strong>{session.title}</strong>
+              &quot;? Your <strong>{session.tabs.length}</strong> tab
+              {session.tabs.length === 1 ? "" : "s"} are saved in Flow and can
+              be reopened anytime.
+            </>
+          )
+        }
+        confirmLabel="Close Window"
+        variant="danger"
+        onCancel={() => setShowCloseConfirm(false)}
+        onConfirm={async () => {
+          setShowCloseConfirm(false)
+          if (actions.window.checkId(session.windowId)) {
+            await actions.window.close(session.windowId)
+          }
+        }}
+      />
     </div>
   )
 }

@@ -57,6 +57,7 @@ const UnsavedWindowsContainer = ({
     }
 
     await actions.session.refreshOpenSessions()
+    await actions.window.refreshUnsavedWindows()
   }
 
   const focusWindowHandler = async (windowId: number) => {

@@ -19,24 +19,18 @@ const create = async ({ windowId, title, updateWindow = false }: { windowId?: nu
     return result
   }
 
-  let isSessionOpen = false
-
-  // check to wether create a new window if windowId is not provided or 
+  // check to wether create a new window if windowId is not provided or
   // set the session's windowId to be the provided windowId
   if (actions.window.checkId(windowId)) {
     const result = await closeCurrentSession(windowId)
     if (updateWindow && !result) {
       windowId = await actions.window.create()
-      if (actions.window.checkId(windowId)) {
-        isSessionOpen = true
-      }
     }
   } else {
     windowId = await actions.window.create()
-    if (actions.window.checkId(windowId)) {
-      isSessionOpen = true
-    }
   }
+
+  const isSessionOpen = actions.window.checkId(windowId)
 
   const tabs = updateWindow ?
     [{ groupId: -1, id: -1, index: 0, pinned: false, url: NEW_TAB_URL, windowId, title: '', iconUrl: "" }] :
@@ -64,6 +58,9 @@ const create = async ({ windowId, title, updateWindow = false }: { windowId?: nu
 
   await actions.window.refreshUnsavedWindows()
   await actions.background.rebuildContextMenus()
+  if (isSessionOpen) {
+    await actions.window.setBadgeColors({ windowId })
+  }
   
   // await actions.session.openSessionsPage({ windowId: windowId })
   return result
