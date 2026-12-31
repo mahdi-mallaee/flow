@@ -25,5 +25,3 @@ Internal browser URLs and tabs showing local PDF files cannot be saved by extens
 
 **Previous Releases**
 • **1.2.8.1** — Flow is now available in Firefox
-
-#tab-manager #session-manager #productivity #flow

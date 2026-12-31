@@ -130,8 +130,6 @@ Flow is a fast, clean, open-source tab and window manager built to keep your bro
 • **1.2.0** — Added Deep Blue and Purple themes, performance improvements, and bug fixes
 • **1.1.0** — Open sessions in current window, pinned tabs support, unsaved window alerts, and open-source release
 
-#tab-manager #session-manager #tab-groups #productivity #flow
-
 ---
 
 ## Contributing & License
