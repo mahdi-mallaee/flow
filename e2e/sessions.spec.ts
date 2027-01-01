@@ -261,6 +261,93 @@ test.describe("Session lifecycle and sync", () => {
     ).toBeVisible()
   })
 
+  test("restores the last active tab unless a specific tab was requested", async ({
+    context,
+    extensionId,
+    serviceWorker
+  }) => {
+    const manager = await openExtensionPage(
+      context,
+      extensionId,
+      "tabs/sessions.html"
+    )
+    const urls = ["Left", "Middle", "Right"].map((title) => dataUrl(title))
+    const windowId = await serviceWorker.evaluate(async (url) => {
+      const win = await chrome.windows.create({ url })
+      return win.id
+    }, urls)
+    expect(windowId).toBeDefined()
+
+    await manager.evaluate(
+      (id) =>
+        chrome.runtime.sendMessage({
+          message: "create-session",
+          payload: { windowId: id, title: "Active tab" }
+        }),
+      windowId
+    )
+    const opens = await readStore<OpenSessionRecord[]>(
+      serviceWorker,
+      "openSessions"
+    )
+    const saved = opens?.find((session) => session.windowId === windowId)
+    expect(saved).toBeDefined()
+    const sessionId = saved!.sessionId
+
+    // Only switch tabs, without navigating or changing their titles.
+    await serviceWorker.evaluate(async (id) => {
+      const tabs = await chrome.tabs.query({ windowId: id })
+      await chrome.tabs.update(tabs[1].id!, { active: true })
+    }, windowId)
+    await expect
+      .poll(async () => {
+        const all = await readStore<SessionTabsRecord[]>(
+          serviceWorker,
+          "sessionsTabs"
+        )
+        return all
+          ?.find((s) => s.sessionId === sessionId)
+          ?.tabs.filter((t) => t.active)
+          .map((t) => t.url)
+      })
+      .toEqual([urls[1]])
+
+    const reopen = async (id: number, index?: number) => {
+      await serviceWorker.evaluate((win) => chrome.windows.remove(win), id)
+      await expect
+        .poll(async () => {
+          const state = await readStore<OpenSessionRecord[]>(
+            serviceWorker,
+            "openSessions"
+          )
+          return state?.find((s) => s.sessionId === sessionId)?.isOpen
+        })
+        .toBe(false)
+      return manager.evaluate(
+        (payload) =>
+          chrome.runtime.sendMessage({ message: "open-session", payload }),
+        { sessionId, exludedTabIndex: index }
+      )
+    }
+    const checkActiveTab = async (id: number, expectedUrl: string) => {
+      const active = await serviceWorker.evaluate(async (win) => {
+        const [tab] = await chrome.tabs.query({ windowId: win, active: true })
+        return { id: tab.id, url: tab.pendingUrl || tab.url }
+      }, id)
+      expect(active.url).toBe(expectedUrl)
+      const opened = await readStore<{ id: number; discarded: boolean }[]>(
+        serviceWorker,
+        "openedTabs"
+      )
+      expect(opened?.find((tab) => tab.id === active.id)?.discarded).toBe(true)
+    }
+
+    const reopened = await reopen(windowId!)
+    await checkActiveTab(reopened, urls[1])
+    const requested = await reopen(reopened, 0)
+    await checkActiveTab(requested, urls[0])
+  })
+
   test("coalesces rapid tab creation and closing without ghost tabs", async ({
     context,
     extensionId,

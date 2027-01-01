@@ -37,6 +37,7 @@ export interface OpenSessionRecord {
 export interface TabRecord {
   id: number
   url: string
+  active?: boolean
   windowId: number
   index: number
   groupId: number

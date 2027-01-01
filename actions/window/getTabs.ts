@@ -7,6 +7,7 @@ const getTabs = async (windowId: number): Promise<Tab[]> => {
     return {
       id: tab.id,
       url: tab.pendingUrl || tab.url || NEW_TAB_URL,
+      active: tab.active,
       windowId: tab.windowId,
       groupId: tab.groupId || -1,
       index: tab.index,
