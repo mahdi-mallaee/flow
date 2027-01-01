@@ -80,10 +80,6 @@ const SearchView = ({ searchQuery }: { searchQuery: string }) => {
       })
       if (actions.window.checkId(windowId)) {
         await chrome.windows.update(windowId, { focused: true })
-        const tabs = await actions.window.getTabs(windowId)
-        if (tabs[tab.index]) {
-          await chrome.tabs.update(tabs[tab.index].id, { active: true })
-        }
       }
     }
   }
