@@ -33,6 +33,7 @@ export interface SessionTabsStore {
 export type Tab = {
   id: number,
   url: string,
+  active?: boolean
   windowId: number,
   index: number,
   groupId: number,

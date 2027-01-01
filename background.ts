@@ -109,6 +109,11 @@ if (chrome.tabGroups) {
 chrome.tabs.onCreated.addListener(() => {
   actions.session.refreshTabs(gl)
 })
+chrome.tabs.onActivated.addListener(({ windowId }) => {
+  if (gl.closingWindow.windowId !== windowId) {
+    actions.session.refreshTabs(gl)
+  }
+})
 chrome.tabs.onUpdated.addListener((id, info, tab) => {
   if (info.title && info.title !== "" && !tab.active) {
     /* 
